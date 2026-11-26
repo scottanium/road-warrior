@@ -1,9 +1,10 @@
 // Tournaments finder / tracker. Runs on the phone; no accounts, no scraping from the phone.
 (function(){
-const Lg = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
-const Sg = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-const DEFLOC = { label: "Scottsburg, IN (town center)", lat: 38.6856, lon: -85.7702, src: "default" };
-const UPL_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRs22Y2e5a5WU7NhcM_MHN8z8wm2_D5IWkwhhLpnbAj7q8LVKzKLXqKDMgVM758NN5Zse0PVE_h5UE3/pub?gid=0&single=true&output=csv";
+const Lg = window.RW.Lg; // shared helper (shared/util.js)
+const Sg = window.RW.SgStrict;
+const CFG = window.RWConfig; // settings live in data/config.js
+const DEFLOC = CFG.defaultLocation;
+const UPL_CSV = CFG.sharedSheetCsv;
 const DOWS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const ST = { AL:"al",AK:"ak",AZ:"az",AR:"ar",CA:"ca",CO:"co",CT:"ct",DE:"de",FL:"fl",GA:"ga",HI:"hi",ID:"id",IL:"il",IN:"in",IA:"ia",KS:"ks",KY:"ky",LA:"la",ME:"me",MD:"md",MA:"ma",MI:"mi",MN:"mn",MS:"ms",MO:"mo",MT:"mt",NE:"ne",NV:"nv",NH:"nh",NJ:"nj",NM:"nm",NY:"ny",NC:"nc",ND:"nd",OH:"oh",OK:"ok",OR:"or",PA:"pa",RI:"ri",SC:"sc",SD:"sd",TN:"tn",TX:"tx",UT:"ut",VT:"vt",VA:"va",WA:"wa",WV:"wv",WI:"wi",WY:"wy" };
@@ -12,6 +13,65 @@ const addDays = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.get
 const hav = (a, b, c, d) => { const R = 3958.8, r = Math.PI / 180, p1 = a*r, p2 = c*r, dp = (c-a)*r, dl = (d-b)*r; return 2*R*Math.asin(Math.sqrt(Math.sin(dp/2)**2 + Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2)); };
 const loc = () => { const L = Lg("pt_tloc", DEFLOC); return L && L.src === "default" ? DEFLOC : L; };
 const geoOn = () => Lg("pt_tgeo", false) === true;
+const GEOCACHE_MAX = CFG.geocode.cacheMax, NOM_GAP_MS = CFG.geocode.nominatimGapMs;
+const MSG_MISS = "Couldn't find that place. Try a ZIP code or check the spelling.";
+const MSG_BUSY = "The map lookup service is busy. Try again in a minute or use a ZIP code.";
+const geoFail = {};
+let nomLast = 0, nomTail = Promise.resolve();
+const normQ = (q) => String(q || "").trim().toLowerCase().replace(/\s+/g, " ");
+const isUSZip = (q) => /^\d{5}(?:-\d{4})?$/.test(String(q || "").trim());
+function nomLastAt(){ let s = 0; try { s = +(sessionStorage.getItem("pt_nom_last") || 0); } catch (e) {} return Math.max(nomLast, isFinite(s) ? s : 0); }
+function setNomLast(t){ nomLast = t; try { sessionStorage.setItem("pt_nom_last", String(t)); } catch (e) {} }
+function geoCacheGet(nq){ const c = Lg("pt_geocache", []); if (!Array.isArray(c)) return null; const e = c.find((x) => x.q === nq); return e ? e.r : null; }
+function geoCachePut(nq, r){ const c = Lg("pt_geocache", []); const a = (Array.isArray(c) ? c : []).filter((x) => x.q !== nq); a.push({ q: nq, r }); while (a.length > GEOCACHE_MAX) a.shift(); Sg("pt_geocache", a); }
+function failGet(nq){ if (geoFail[nq]) return geoFail[nq]; try { const c = JSON.parse(sessionStorage.getItem("pt_geofail") || "{}"); return c[nq] || null; } catch (e) { return null; } }
+function failPut(nq, msg){ geoFail[nq] = msg; try { const c = JSON.parse(sessionStorage.getItem("pt_geofail") || "{}"); c[nq] = msg; sessionStorage.setItem("pt_geofail", JSON.stringify(c)); } catch (e) {} }
+function nominatimSearch(url){
+  const run = () => (async () => {
+    const wait = NOM_GAP_MS - (Date.now() - nomLastAt());
+    if (wait > 0) await new Promise((res) => setTimeout(res, wait));
+    setNomLast(Date.now());
+    return fetch(url);
+  })();
+  const p = nomTail.then(run, run);
+  nomTail = p.then(() => {}, () => {});
+  return p;
+}
+async function lookupPlace(q){
+  const raw = String(q || "").trim(), nq = normQ(raw);
+  if (!nq) return { ok: false, empty: true };
+  const hit = geoCacheGet(nq);
+  if (hit) return { ok: true, r: hit, cached: true };
+  const failed = failGet(nq);
+  if (failed) return { ok: false, msg: failed, cached: true };
+  try {
+    let r;
+    if (isUSZip(raw)) {
+      const zip = raw.slice(0, 5);
+      const res = await fetch(CFG.geocode.zipUrl + zip);
+      if (res.status === 429) return { ok: false, msg: MSG_BUSY, status: 429 };
+      if (!res.ok) { failPut(nq, MSG_MISS); return { ok: false, msg: MSG_MISS, status: res.status }; }
+      const j = await res.json();
+      const pl = j && j.places && j.places[0];
+      if (!pl) { failPut(nq, MSG_MISS); return { ok: false, msg: MSG_MISS }; }
+      r = { label: `${pl["place name"]}, ${pl["state abbreviation"]} ${zip}`, lat: +pl.latitude, lon: +pl.longitude, st: pl["state abbreviation"], city: pl["place name"] };
+    } else {
+      const res = await nominatimSearch(CFG.geocode.nominatimUrl + encodeURIComponent(raw));
+      if (res.status === 429) return { ok: false, msg: MSG_BUSY, status: 429 };
+      if (!res.ok) { failPut(nq, MSG_MISS); return { ok: false, msg: MSG_MISS, status: res.status }; }
+      const j = await res.json();
+      if (!j.length) { failPut(nq, MSG_MISS); return { ok: false, msg: MSG_MISS }; }
+      const a = j[0].address || {};
+      const stc = (a["ISO3166-2-lvl4"] || "").split("-")[1] || "";
+      r = { label: j[0].display_name.split(",").slice(0, 3).join(","), lat: +j[0].lat, lon: +j[0].lon, st: stc, city: a.city || a.town || a.village || raw.split(",")[0] };
+    }
+    geoCachePut(nq, r);
+    return { ok: true, r };
+  } catch (e) {
+    failPut(nq, MSG_MISS);
+    return { ok: false, msg: MSG_MISS };
+  }
+}
 function classify(e){
   const t = [e.name, e.format, e.caps, e.info].filter(Boolean).join(" ").replace(/doors open|sign-?ups? open|opens to/gi, "");
   const f = { split: /split/i.test(t), hcp: /handicap|hcp|chip/i.test(t), open: /\bopen\b/i.test(t) };
@@ -50,20 +110,23 @@ function T_ui($, esc, save, st, rerender){
       <div class="meta">${g ? "On: the app asks Safari for your location only when you tap “Locate me”." : "Off: the app never asks for your location, and no GPS coordinates are saved."}</div>
       ${g ? `<button class="btn ghost" id="tl_loc">Locate me</button>` : ""}
       <div class="callout"><b>Turn off Safari location for good (iPhone):</b> Settings → Privacy &amp; Security → Location Services → Safari Websites → Never. On iOS 18 and later you can also go to Settings → Apps → Safari → Location → Deny. To reset just this site, open it in Safari, tap the “aA” (page settings) button → Website Settings → Location → Deny.</div>
-      <div class="meta">City and ZIP lookups go to Zippopotam.us (ZIP) or OpenStreetMap Nominatim (city). Only the text you type is sent.</div>
+      <div class="meta">City and ZIP lookups go to Zippopotam.us (ZIP) or OpenStreetMap Nominatim (city). Only the text you type is sent. Geocoding data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</div>
     </div></details>`;
   }
   function wireSettings(){
     $("#tset").ontoggle = () => { st.tset = $("#tset").open; };
-    $("#tl_set").onclick = async () => {
-      const q = $("#tl_in").value.trim(); if (!q) return; $("#tl_msg").textContent = "Looking up…";
-      try {
-        let r;
-        if (/^\d{5}$/.test(q)) { const j = await (await fetch("https://api.zippopotam.us/us/" + q)).json(); const p = j.places[0]; r = { label: `${p["place name"]}, ${p["state abbreviation"]} ${q}`, lat: +p.latitude, lon: +p.longitude, st: p["state abbreviation"], city: p["place name"] }; }
-        else { const j = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us,ca&addressdetails=1&q=" + encodeURIComponent(q))).json(); if (!j.length) throw 0; const a = j[0].address || {}; const stc = (a["ISO3166-2-lvl4"] || "").split("-")[1] || ""; r = { label: j[0].display_name.split(",").slice(0, 3).join(","), lat: +j[0].lat, lon: +j[0].lon, st: stc, city: a.city || a.town || a.village || q.split(",")[0] }; }
-        Sg("pt_tloc", Object.assign(r, { src: "manual", q })); st.tset = true; renderTour();
-      } catch (e) { $("#tl_msg").textContent = "Couldn't find that place. Try “City, ST” or a 5-digit ZIP."; }
+    const runLocLookup = () => {
+      const btn = $("#tl_set"), msg = $("#tl_msg");
+      const q = $("#tl_in").value.trim(); if (!q) return;
+      if (btn.disabled) return;
+      btn.disabled = true; msg.textContent = "Looking up…";
+      lookupPlace(q).then((out) => {
+        if (out.ok) { Sg("pt_tloc", Object.assign({}, out.r, { src: "manual", q })); st.tset = true; renderTour(); }
+        else if (!out.empty) { msg.textContent = out.msg || MSG_MISS; }
+      }).finally(() => { if (btn.isConnected) btn.disabled = false; });
     };
+    $("#tl_set").onclick = () => { runLocLookup(); };
+    $("#tl_in").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); runLocLookup(); } };
     $("#tl_geo").onchange = () => {
       const on = $("#tl_geo").checked; Sg("pt_tgeo", on);
       if (!on) { const L = loc(); if (L.src === "gps") Sg("pt_tloc", Lg("pt_tloc_manual", DEFLOC)); localStorage.removeItem("pt_tgps"); }
@@ -193,7 +256,7 @@ function T_ui($, esc, save, st, rerender){
     $("#ta_save").onclick = async () => {
       const g = (k) => ($("#ta_" + k).value || "").trim(); if (!g("name") || !g("start")) { $("#ta_msg").textContent = "Name and start date are required."; return; }
       const e = { id: "m-" + Date.now() }; fl.forEach(([k]) => { e[k] = g(k) || null; }); e.srcName = "Your note"; e.weekly = $("#ta_wk").checked ? DOWS[new Date(e.start + "T12:00:00").getDay()] : null;
-      if (e.address) { $("#ta_msg").textContent = "Finding the address for distance…"; try { const j = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(e.address))).json(); if (j.length) { e.lat = +j[0].lat; e.lon = +j[0].lon; } } catch (x) {} }
+      if (e.address) { $("#ta_msg").textContent = "Finding the address for distance…"; const out = await lookupPlace(e.address); if (out.ok) { e.lat = out.r.lat; e.lon = out.r.lon; } }
       const m = Lg("pt_tmanual", []); m.push(e); Sg("pt_tmanual", m); st.ttab = "list"; renderTour();
     };
   }

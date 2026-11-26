@@ -1,7 +1,7 @@
 // Payout projection for the Tournaments tab. VERY APPROXIMATE PROJECTION, not a guarantee. Inputs saved in localStorage.
 (function(){
-const Lg = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
-const Sg = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const Lg = window.RW.Lg; // shared helper (shared/util.js)
+const Sg = window.RW.Sg;
 const num = (v) => { if (v === "" || v == null) return null; const n = parseFloat(String(v).replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : null; };
 const money = (n) => (n < 0 ? "−$" : "$") + Math.abs(Math.round(n)).toLocaleString("en-US");
 const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");

@@ -7,6 +7,38 @@ const COL = { 1: "#f5c518", 2: "#1e5bd8", 3: "#d32f2f", 4: "#6a1b9a", 5: "#ef6c0
 const ballCol = (n) => COL[n > 8 ? n - 8 : n] || "#9e9e9e";
 const TIPS = [["Max low (≈1.5 tips low)", -1.25], ["1 tip low", -0.9], ["1/2 tip low", -0.45], ["Center", 0], ["1/2 tip high", 0.45], ["1 tip high", 0.9], ["Max high (≈1.5 tips high)", 1.25]];
 const SPEEDS = [["Soft", 30], ["Medium", 55], ["Firm", 85], ["Power", 120]]; // in/s at the cue ball (rough)
+const TIPMODES = { follow: { kc: 1, k0: 1, label: "Follow" }, stun: { kc: 0, k0: 0, label: "Stun" }, draw: { kc: -0.85, k0: -0.9, label: "Draw" } };
+function strokeOf(){
+  const d = LS("pt_lab_stroke", null) || {};
+  const tip = (d.tip === "stun" || d.tip === "draw") ? d.tip : "follow";
+  let v0 = +d.v0; if (!(v0 >= 15 && v0 <= 150)) v0 = 55;
+  const side = (d.side === -1 || d.side === 1) ? d.side : 0;
+  const tm = TIPMODES[tip];
+  return { tip, v0, side, kc: tm.kc, k0: tm.k0, label: tm.label };
+}
+function setStroke(p){
+  const cur = strokeOf();
+  if (p){
+    if (p.tip === "follow" || p.tip === "stun" || p.tip === "draw") cur.tip = p.tip;
+    if (p.v0 != null && isFinite(+p.v0)) cur.v0 = Math.max(15, Math.min(150, +p.v0));
+    if (p.side === -1 || p.side === 0 || p.side === 1) cur.side = p.side;
+  }
+  SS("pt_lab_stroke", { tip: cur.tip, v0: cur.v0, side: cur.side });
+  return strokeOf();
+}
+function speedName(v){
+  if (Math.abs(v - 30) <= 8) return "Soft";
+  if (Math.abs(v - 55) <= 8) return "Medium";
+  if (Math.abs(v - 85) <= 8) return "Firm";
+  if (v >= 110) return "Power";
+  return v + " in/s";
+}
+function strokeLabel(st){
+  st = st || strokeOf();
+  const tip = st.tip === "stun" ? "stun (90° tangent)" : st.tip === "draw" ? "draw" : "follow";
+  const en = st.side < 0 ? " · left english" : st.side > 0 ? " · right english" : "";
+  return tip + ", " + speedName(st.v0).toLowerCase() + " " + Math.round(st.v0) + " in/s" + en;
+}
 const MU_S = 0.2, MU_R = 0.012, G = 386, E_RAIL = 0.75; // sliding / rolling friction, gravity in/s^2, rail restitution (rough)
 const PKNAME = { TL: "top-left corner", TS: "top side", TR: "top-right corner", BL: "bottom-left corner", BS: "bottom side", BR: "bottom-right corner" };
 const PKIDS = ["TL", "TS", "TR", "BL", "BS", "BR"];
@@ -15,6 +47,29 @@ const RAILNAME = { T: "top long rail", B: "bottom long rail", L: "left short rai
 const SHOTTYPES = [["cut", "Cut"], ["bank", "Bank"], ["kick", "Kick"]];
 const showGhost = () => LS("pt_lab_showGhost", true) !== false;
 const setShowGhost = (v) => SS("pt_lab_showGhost", !!v);
+const wantTarget = () => LS("pt_lab_wantTarget", true) !== false;
+const setWantTarget = (v) => SS("pt_lab_wantTarget", !!v);
+const FRAC = { 0: "", 1: "⅛", 2: "¼", 3: "⅜", 4: "½", 5: "⅝", 6: "¾", 7: "⅞" };
+function tipsText(t){ const e = Math.round(Math.abs(t) * 8); const w = Math.floor(e / 8), f = FRAC[e % 8]; return (w ? String(w) : "") + f || "0"; }
+function tipLabel(k0, side){
+  const e = Math.round(Math.abs(k0) / 0.9 * 8);
+  let v = e === 0 ? "Center ball (stun)" : tipsText(k0 / 0.9) + " tip " + (k0 > 0 ? "high (follow)" : "low (draw)");
+  const se = Math.round(Math.abs(side) * 0.9 * 8);
+  const en = se === 0 ? "" : tipsText(side * 0.9) + " tip " + (side < 0 ? "left" : "right") + " english";
+  return { vert: v, english: en || "no english", full: v + (en ? " + " + en : "") };
+}
+function speedLabel(v0){
+  const nm = speedName(v0);
+  if (nm === "Soft" || nm === "Medium" || nm === "Firm" || nm === "Power") return { name: nm, text: nm + " (" + Math.round(v0) + " in/s ≈ " + (v0 * 0.0568).toFixed(1) + " mph)" };
+  return { name: "Custom", text: Math.round(v0) + " in/s ≈ " + (v0 * 0.0568).toFixed(1) + " mph" };
+}
+// Map a solver stroke onto v24's Follow / Stun / Draw + Left / None / Right + speed slider (no second set of controls).
+function tipModeOf(k0){ return k0 <= -0.45 ? "draw" : k0 >= 0.45 ? "follow" : "stun"; }
+function strokeFromCand(c){
+  if (!c) return strokeOf();
+  const side = c.side <= -0.25 ? -1 : c.side >= 0.25 ? 1 : 0;
+  return setStroke({ tip: tipModeOf(c.k0), v0: c.v0, side });
+}
 const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const SS = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const cssVar = (n, fb) => { try { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb; } catch (e) { return fb; } };
@@ -31,20 +86,32 @@ function approach(v0, k0, d){ let v = v0, w = k0 * v0, s = 0; const dt = 0.002;
   return { v: Math.max(v, 0), k: v > 0 ? w / v : 1, reached: s >= d }; }
 
 // Simulate CB after contact: velocity Va (vector) and spin vector (velocity-equivalent) Ws. Rails reflect. Returns path points.
-function simCB(start, Va, Ws, T, side){ let p = start.slice(), v = Va.slice(), w = Ws.slice(); const pts = [p.slice()]; const dt = 0.004; let rails = 0, t = 0;
-  const minX = R, maxX = T.L - R, minY = R, maxY = T.W - R;
-  while (t < 20){ const slip = v2.sub(v, w), sl = v2.len(slip);
-    if (sl > 0.4){ const u = v2.mul(slip, 1 / sl); v = v2.sub(v, v2.mul(u, MU_S * G * dt)); w = v2.add(w, v2.mul(u, 2.5 * MU_S * G * dt)); }
-    else { const sp = v2.len(v); if (sp < 0.6) break; const nv = Math.max(sp - MU_R * G * dt, 0); v = v2.mul(v, nv / sp); w = v.slice(); }
-    p = v2.add(p, v2.mul(v, dt)); t += dt;
+// v2 fix: one allocation-free physics core (same model and constants as before) so the target solver can run hundreds of shots quickly.
+const _pkCache = {};
+function pocketList(T){ const k = T.L + "x" + T.W; return _pkCache[k] || (_pkCache[k] = pockets(T).map(([id, c, kd]) => [c[0], c[1], (kd === "corner" ? MOUTH.corner : MOUTH.side) * 0.5, Math.pow((kd === "corner" ? MOUTH.corner : MOUTH.side) * 0.5, 2)])); }
+function segDist(px, py, ax, ay, bx, by){ const abx = bx - ax, aby = by - ay, d = abx * abx + aby * aby || 1; const t = Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / d)); return Math.hypot(px - (ax + abx * t), py - (ay + aby * t)); }
+function simCore(sx, sy, vx, vy, wx, wy, T, side, opt){
+  opt = opt || {}; const wantPts = !!opt.pts, others = opt.others || null; const pts = wantPts ? [[sx, sy]] : null; const pk = pocketList(T);
+  const dt = 0.004, minX = R, maxX = T.L - R, minY = R, maxY = T.W - R, aMu = MU_S * G * dt, aSp = 2.5 * MU_S * G * dt, aR = MU_R * G * dt;
+  let px = sx, py = sy, rails = 0, t = 0, npts = 1, lx = sx, ly = sy, kiss = null, scratch = false;
+  const mark = (x, y) => { if (wantPts) pts.push([x, y]); if (others && !kiss) for (let i = 0; i < others.length; i++){ const q = others[i]; if (segDist(q[0], q[1], lx, ly, x, y) < 2 * R - 0.05){ kiss = [q[0], q[1]]; break; } } lx = x; ly = y; npts++; };
+  while (t < 20){
+    const slx = vx - wx, sly = vy - wy, sl = Math.sqrt(slx * slx + sly * sly);
+    if (sl > 0.4){ const inv = 1 / sl, ux = slx * inv, uy = sly * inv; vx -= ux * aMu; vy -= uy * aMu; wx += ux * aSp; wy += uy * aSp; }
+    else { const sp = Math.sqrt(vx * vx + vy * vy); if (sp < 0.6) break; const nv = Math.max(sp - aR, 0), f = nv / sp; vx *= f; vy *= f; wx = vx; wy = vy; }
+    px += vx * dt; py += vy * dt; t += dt;
     let hit = false;
-    if (p[0] < minX || p[0] > maxX){ p[0] = p[0] < minX ? minX : maxX; v[0] = -v[0] * E_RAIL; w[0] = -w[0] * 0.5; hit = true; }
-    if (p[1] < minY || p[1] > maxY){ p[1] = p[1] < minY ? minY : maxY; v[1] = -v[1] * E_RAIL; w[1] = -w[1] * 0.5; hit = true; }
-    if (hit){ rails++; if (side){ const sp = v2.len(v); const along = v2.norm(Math.abs(v[0]) > Math.abs(v[1]) ? [v[0], 0] : [0, v[1]]); v = v2.add(v, v2.mul(along, side * 0.15 * sp)); side *= 0.4; } pts.push(p.slice()); }
-    if (pts.length < 400 && (t % 0.05) < dt) pts.push(p.slice());
-    if (pocketedAt(p, T)) { pts.push(p.slice()); return { pts, end: p, rails, scratch: true }; }
+    if (px < minX || px > maxX){ px = px < minX ? minX : maxX; vx = -vx * E_RAIL; wx = -wx * 0.5; hit = true; }
+    if (py < minY || py > maxY){ py = py < minY ? minY : maxY; vy = -vy * E_RAIL; wy = -wy * 0.5; hit = true; }
+    if (hit){ rails++;
+      if (side){ const sp = Math.sqrt(vx * vx + vy * vy); let ax, ay; if (Math.abs(vx) > Math.abs(vy)){ ax = vx / (Math.abs(vx) || 1); ay = 0; } else { ax = 0; ay = vy / (Math.abs(vy) || 1); } const k = side * 0.15 * sp; vx += ax * k; vy += ay * k; side *= 0.4; }
+      mark(px, py); }
+    if (npts < 400 && (t % 0.05) < dt) mark(px, py);
+    for (let i = 0; i < pk.length; i++){ const dx = px - pk[i][0], dy = py - pk[i][1]; if (dx * dx + dy * dy < pk[i][3]){ scratch = true; break; } }
+    if (scratch){ mark(px, py); return { pts, end: [px, py], rails, scratch: true, kiss }; }
   }
-  pts.push(p.slice()); return { pts, end: p, rails, scratch: false }; }
+  mark(px, py); return { pts, end: [px, py], rails, scratch: false, kiss }; }
+function simCB(start, Va, Ws, T, side, others){ return simCore(start[0], start[1], Va[0], Va[1], Ws[0], Ws[1], T, side || 0, { pts: true, others: others ? others.map((b) => [b.x, b.y]) : null }); }
 function pocketedAt(p, T){ return pockets(T).some(([id, c, k]) => v2.len(v2.sub(p, c)) < (k === "corner" ? MOUTH.corner * 0.5 : MOUTH.side * 0.5)); }
 
 // Cut-induced throw estimate (rough, after Dr. Dave TP A.14 trends): biggest near half-ball, slower = more, roll halves it
@@ -160,7 +227,7 @@ function optionsFor(type, O, C, others, T, railId, pocketId){
   }
   return { all, makeable, wanted };
 }
-function leaveVel(pk, v0, k0){
+function leaveVel(pk, v0, k0, kc){
   if (!pk || !pk.Gb) return null;
   let a;
   if (pk.type === "kick" && pk.dRail != null){
@@ -171,20 +238,82 @@ function leaveVel(pk, v0, k0){
     a = approach(v0, k0, pk.dCG);
   }
   if (!a.reached || a.v < 2) return null;
+  const k = (kc != null && isFinite(kc)) ? kc : a.k;
   const n = pk.u, t0 = v2.sub(pk.aim, v2.mul(n, v2.dot(pk.aim, n))); const tl0 = v2.len(t0); const tdir = tl0 > 1e-6 ? v2.mul(t0, 1 / tl0) : [0, 0];
   const cr = pk.cut * Math.PI / 180;
-  return { a, Va: v2.mul(tdir, a.v * Math.sin(cr)), Ws: v2.mul(pk.aim, a.k * a.v) };
+  return { a: { v: a.v, k: k, reached: a.reached }, Va: v2.mul(tdir, a.v * Math.sin(cr)), Ws: v2.mul(pk.aim, k * a.v) };
 }
-// Predicted CB landing for a rolling (default) or chosen tip/speed. Independent of the player's target ring.
+// Predicted CB landing for a rolling (default) or the v24 stroke (tip / speed / english, with optional contact-spin override). Independent of the target ring when the target is off.
 function predictCB(pk, T, opt){
-  opt = opt || {};
+  opt = opt || strokeOf();
   const k0 = opt.k0 != null ? opt.k0 : 1, v0 = opt.v0 != null ? opt.v0 : 55, side = opt.side || 0;
-  const lv = leaveVel(pk, v0, k0); if (!lv) return null;
-  return { r: simCB(pk.Gb, lv.Va, lv.Ws, T, side), k0, v0, side, kc: lv.a.k };
+  const kc = (opt.kc != null && isFinite(opt.kc)) ? opt.kc : null;
+  const lv = leaveVel(pk, v0, k0, kc); if (!lv) return null;
+  return { r: simCB(pk.Gb, lv.Va, lv.Ws, T, side, opt.others), k0, v0, side, kc: lv.a.k, tip: opt.tip || "" };
 }
 
-function analyze(L, T){ // L: layout {cb, balls, ob, pocket, target, shotType, rail}
-  const out = { ok: false, msg: "", cands: [], suggest: null, pred: null };
+// ---------- Target solver (v2) ----------
+// Searches tip height (1/8-tip steps), english (1/4 steps) and speed (1 in/s steps) with the app's own physics (leaveVel + simCB),
+// then refines the best starting points, so the cue ball finishes as near the target as the model allows.
+const K_STEP = 0.9 / 8, K_N = 11, V_LO = 15, V_HI = 120, S_STEP = 0.25, TIP_LIM = 1.28, RING_R = 2.2, SEEDS = 10;
+const tipOK = (kn, sn) => Math.hypot(kn * K_STEP, 0.9 * sn * S_STEP) <= TIP_LIM + 1e-9;
+const famOf = (kn) => kn <= -2 ? "draw" : kn >= 2 ? "follow" : "stun";
+function solveTarget(pk, O, others, tgt, T, budgetMs){
+  const t0 = Date.now(), oxy = others.map((b) => [b.x, b.y]), cache = new Map(), cr = pk.cut * Math.PI / 180;
+  const run = (kn, v0, sn, wantPts) => {
+    const k0 = kn * K_STEP, side = sn * S_STEP, lv = leaveVel(pk, v0, k0); if (!lv) return null;
+    const a = lv.a, vOB = a.v * Math.cos(cr) * (5 / 7), dOB = vOB * vOB / (2 * MU_R * G), th = throwDeg(pk.cut, a.v, a.k), miss = pk.dOP * Math.tan(th * Math.PI / 180);
+    const r = simCore(pk.Gb[0], pk.Gb[1], lv.Va[0], lv.Va[1], lv.Ws[0], lv.Ws[1], T, side, { pts: !!wantPts, others: oxy });
+    let kiss = r.kiss; if (v2.len(v2.sub(r.end, O)) < 2 * R && pk.cut < 3 && k0 > 0) kiss = O;
+    const dist = v2.len(v2.sub(r.end, tgt)), obShort = dOB < pk.dOP;
+    const score = dist + (r.scratch ? 500 : 0) + (obShort ? 500 : 0) + (kiss ? 120 : 0) + Math.abs(sn) * 0.1 + r.rails * 0.25;
+    return { kn, sn, k0, v0, side, r, kiss, dist, score, th, miss, obShort, kc: a.k, fam: famOf(kn) };
+  };
+  const ev = (kn, v0, sn) => {
+    v0 = Math.round(v0);
+    if (kn < -K_N || kn > K_N || sn < -4 || sn > 4 || v0 < V_LO || v0 > V_HI || !tipOK(kn, sn)) return null;
+    const key = kn + "," + v0 + "," + sn; if (cache.has(key)) return cache.get(key);
+    const e = run(kn, v0, sn, false); cache.set(key, e); return e;
+  };
+  const coarse = [];
+  for (const kn of [-11, -9, -7, -5, -3, -1, 0, 1, 3, 5, 7, 9, 11]) for (const v of [15, 22, 30, 38, 47, 56, 66, 76, 86, 96, 106, 120]) for (const sn of [0, -4, -2, 2, 4]){ const e = ev(kn, v, sn); if (e) coarse.push(e); }
+  for (const kn of [-11, -8, -4, 0, 4, 8, 11]) for (const v of [30, 55, 85, 120]) for (const sn of [0, -4, 4]){ const e = ev(kn, v, sn); if (e) coarse.push(e); } // the old preset grid is always included
+  coarse.sort((a, b) => a.score - b.score);
+  const seeds = [];
+  for (const e of coarse){ if (seeds.length >= SEEDS) break; if (seeds.some((q) => v2.len(v2.sub(q.r.end, e.r.end)) < 2.5 || (Math.abs(q.kn - e.kn) <= 2 && Math.abs(q.v0 - e.v0) <= 12 && Math.abs(q.sn - e.sn) <= 2))) continue; seeds.push(e); }
+  const moves = (dk, dv, ds) => [[dk, 0, 0], [-dk, 0, 0], [0, dv, 0], [0, -dv, 0], [dk, dv, 0], [dk, -dv, 0], [-dk, dv, 0], [-dk, -dv, 0], [0, 0, ds], [0, 0, -ds]];
+  for (const sd of seeds){
+    let cur = sd, evals = 0;
+    for (const [dk, dv, ds] of [[2, 10, 2], [1, 5, 1], [1, 2, 1], [1, 1, 1]]){
+      for (let pass = 0; pass < 10; pass++){
+        let best = cur;
+        for (const [a, b, c] of moves(dk, dv, ds)){ if (Date.now() - t0 > budgetMs) break; const e = ev(cur.kn + a, cur.v0 + b, cur.sn + c); evals++; if (e && e.score < best.score - 1e-9) best = e; }
+        if (best === cur) break; cur = best;
+      }
+      if (evals > 140 || Date.now() - t0 > budgetMs) break;
+    }
+  }
+  const all = Array.from(cache.values()).filter(Boolean); all.sort((a, b) => a.score - b.score);
+  // Robustness: a stroke that only lands near the target by luck (landing jumps several inches when speed changes 3%) is demoted.
+  const pool = [];
+  for (const e of all){ if (pool.length >= 18) break; if (pool.some((q) => v2.len(v2.sub(q.r.end, e.r.end)) < 1.5)) continue; pool.push(e); }
+  for (const e of pool){
+    let sens = 0;
+    for (const f of [0.97, 1.03]){ const q = run(e.kn, e.v0 * f, e.sn, false); sens += q ? Math.min(v2.len(v2.sub(q.r.end, e.r.end)), 40) : 40; }
+    e.sens = sens / 2; e.rank = e.score + 0.05 * Math.min(e.sens, 20);
+  }
+  pool.sort((a, b) => a.rank - b.rank);
+  const picks = [];
+  for (const e of pool){
+    if (picks.length >= 5) break;
+    if (picks.some((q) => v2.len(v2.sub(q.r.end, e.r.end)) < 1.5 || (q.fam === e.fam && v2.len(v2.sub(q.r.end, e.r.end)) < 4))) continue;
+    picks.push(e);
+  }
+  return picks.map((e) => { const f = run(e.kn, e.v0, e.sn, true), tl = tipLabel(f.k0, f.side), sl = speedLabel(f.v0); f.tip = tl.full; f.tipVert = tl.vert; f.tipEnglish = tl.english; f.speed = sl.text; f.speedName = sl.name; f.inRing = f.dist <= RING_R; f.evals = cache.size; f.sens = e.sens; f.steady = e.sens <= 3 ? "steady" : e.sens <= 8 ? "somewhat sensitive to speed" : "touchy: a small speed change moves the stop a lot"; return f; });
+}
+
+function analyze(L, T, opt){ // L: layout {cb, balls, ob, pocket, target, shotType, rail}; opt.want overrides the on/off switch (tests)
+  const out = { ok: false, msg: "", cands: [], suggest: null, pred: null, want: true };
   if (!L.cb) { out.msg = "Place the cue ball."; return out; }
   const ob = L.balls.find((b) => b.n === L.ob) || L.balls[0];
   if (!ob) { out.msg = "Add a ball, then tap it to make it the object ball."; return out; }
@@ -203,27 +332,23 @@ function analyze(L, T){ // L: layout {cb, balls, ob, pocket, target, shotType, r
   }
   if (!pk){ out.msg = typ === "cut" ? "No makeable shot to that pocket." : ("No makeable " + typ + " with this setup."); return out; }
   out.ok = true;
-  out.pred = predictCB(pk, T);
-  const tgt = L.target || [T.L * 0.5, T.W * 0.5];
-  const sims = [];
-  for (const [tl, k0] of TIPS) for (const [sl, v0] of SPEEDS) for (const side of [0, -1, 1]) {
-    if (side && Math.abs(k0) > 0.9) continue;
-    const lv = leaveVel(pk, v0, k0); if (!lv) continue;
-    const a = lv.a, cr = pk.cut * Math.PI / 180;
-    const vOB = a.v * Math.cos(cr) * (5 / 7), dOB = vOB * vOB / (2 * MU_R * G);
-    const th = throwDeg(pk.cut, a.v, a.k), miss = pk.dOP * Math.tan(th * Math.PI / 180);
-    const r = simCB(pk.Gb, lv.Va, lv.Ws, T, side);
-    let kiss = null; for (let i = 1; i < r.pts.length && !kiss; i++){ for (const q of others){ if (distSeg([q.x, q.y], r.pts[i - 1], r.pts[i])[0] < 2 * R - 0.05){ kiss = [q.x, q.y]; break; } } }
-    if (v2.len(v2.sub(r.end, O)) < 2 * R && pk.cut < 3 && k0 > 0) kiss = O;
-    const dist = v2.len(v2.sub(r.end, tgt));
-    const score = dist + (r.scratch ? 200 : 0) + (kiss ? 40 : 0) + (dOB < pk.dOP ? 300 : 0) + (side ? 2 : 0) + Math.max(0, r.rails - 2) * 1.5;
-    sims.push({ tip: tl + (side ? (side < 0 ? " + left english" : " + right english") : ""), speed: sl, k0, side, r, kiss, dist, score, th, miss, obShort: dOB < pk.dOP, kc: a.k });
+  const want = opt && opt.want != null ? !!opt.want : wantTarget();
+  out.want = want;
+  if (!want){
+    // Target off: predict where the cue ball ends for v24's tip / english / speed controls (or opt.manual in tests).
+    const m = (opt && opt.manual) || strokeOf();
+    out.manual = m;
+    out.pred = predictCB(pk, T, Object.assign({ others }, m));
+    return out;
   }
-  sims.sort((a, b) => a.score - b.score);
-  const seen = new Set(); for (const s of sims){ const key = s.tip + s.speed; const endKey = Math.round(s.r.end[0] / 3) + "," + Math.round(s.r.end[1] / 3); if (seen.has(key) || seen.has(endKey)) continue; seen.add(key); seen.add(endKey); out.cands.push(s); if (out.cands.length >= 5) break; }
+  const tgt = L.target || [T.L * 0.5, T.W * 0.5];
+  out.cands = solveTarget(pk, O, others, tgt, T, (opt && opt.budgetMs) || 900);
+  if (out.cands.length){ const c = out.cands[0]; out.pred = { r: c.r, k0: c.k0, v0: c.v0, side: c.side, kc: c.kc }; }
   return out; }
 
 // ---------- UI ----------
+let _akey = null, _ares = null;
+function analyzeCached(){ const key = JSON.stringify([T.L, T.W, Lay.cb, Lay.balls, Lay.ob, Lay.pocket, Lay.shotType, Lay.rail, wantTarget() ? Lay.target : 0, wantTarget(), wantTarget() ? 0 : strokeOf()]); if (key !== _akey){ _ares = analyze(Lay, T); _akey = key; } return _ares; }
 let T, Lay, sel = null, res = null, showIdx = 0, fsOn = false, pickOn = false, shotMsg = "", fsScrollY = 0, _redraw = null;
 const defLayout = () => ({ size: "9", cb: [25, 25], balls: [{ n: 1, x: 70, y: 18 }], ob: 1, pocket: "auto", target: [60, 34], shotType: "cut", rail: "auto", name: "", notes: "" });
 function load(){
@@ -252,6 +377,7 @@ function setPocket(id){
 function enterFS(){
   if (fsOn) return;
   fsOn = true;
+  pickOn = true;
   fsScrollY = window.scrollY || 0;
   document.body.style.top = "-" + fsScrollY + "px";
   document.body.classList.add("labfs-on");
@@ -345,10 +471,13 @@ function pickerHTML(esc){
     const style = isCue ? "" : `--bc:${col};color:${dark(+key) ? "#fff" : "#000"}`;
     return `<button type="button" class="${cls}" data-add="${key}" aria-pressed="${on}" aria-label="${isCue ? "Cue ball" : "Ball " + label}${on ? " (on the table)" : ""}${isOb ? ", object ball" : ""}" style="${style}" title="Tap to add or remove. Long-press a ball on the table to make it the object ball.">${isCue ? "CB" : (st ? `<span class="labband"></span><span class="labn">${label}</span>` : label)}</button>`;
   };
-  let h = `<div class="labpick" id="labpick"><div class="labpick-h"><b>Balls</b><button type="button" class="btn ghost" id="labrack9">9-ball rack</button><button type="button" class="btn ghost" id="labrack8">8-ball rack</button><button type="button" class="btn ghost" id="labclear">Clear table</button>${fsOn ? `<button type="button" class="btn ghost" id="labpickx">Close</button>` : ""}</div>`;
-  h += `<div class="labpick-row">${one("cb", "CB", "#fffef5", false, !!Lay.cb, false, true)}`;
+  let h = `<div class="labpick labpick-dock" id="labpick"><div class="labpick-h"><b>Balls</b><button type="button" class="btn ghost" id="labrack9">9-ball rack</button><button type="button" class="btn ghost" id="labrack8">8-ball rack</button><button type="button" class="btn ghost" id="labclear">Clear table</button>${fsOn ? `<button type="button" class="btn ghost" id="labpickx">Hide</button>` : ""}</div>`;
+  h += `<div class="labpick-togs">`;
+  h += `<button type="button" class="btn ghost labpick-tog" id="lwantdock" aria-pressed="${wantTarget()}" aria-label="Desired cue ball location, currently ${wantTarget() ? "on" : "off"}">Target ring: ${wantTarget() ? "On" : "Off"}</button>`;
+  h += `<button type="button" class="btn ghost labpick-tog" id="lghostdock" aria-pressed="${showGhost()}" aria-label="Cue-ball aim marker, currently ${showGhost() ? "on" : "off"}">Aim marker: ${showGhost() ? "On" : "Off"}</button>`;
+  h += `</div><div class="labpick-row">${one("cb", "CB", "#fffef5", false, !!Lay.cb, false, true)}`;
   for (let n = 1; n <= 15; n++) h += one(String(n), String(n), ballCol(n), n > 8, used.has(n), Lay.ob === n, false);
-  h += `</div><div class="meta">Tap a number to add or remove that ball. Tap a ball on the table to make it the object ball. Long-press a ball in this row to set it as the object ball.</div></div>`;
+  h += `</div><div class="meta labpick-help">Tap a chip to add or remove. Long-press a chip to set the object ball.</div></div>`;
   return h;
 }
 
@@ -391,15 +520,17 @@ function svgTable(esc){
     }
     if (pk.hit) s += `<circle id="labrailhit" data-shot="${typ}" cx="${pk.hit[0]}" cy="${pk.hit[1]}" r=".7" fill="${aimCol}" stroke="#111" stroke-width=".12"/>`;
     if (showGhost() && pk.Gb) s += `<circle id="labghost" cx="${pk.Gb[0]}" cy="${pk.Gb[1]}" r="${R}" fill="none" stroke="${good ? "#fff" : bad}" stroke-width=".2" stroke-dasharray=".6 .4"/>`;
-    if (!showGhost() && res.pred && res.pred.r){
+    if (res.ok && !res.want && res.pred && res.pred.r){
       const pr = res.pred.r, col = "#80deea";
       s += `<polyline id="labpredpath" points="${pr.pts.map((q) => q[0].toFixed(2) + "," + q[1].toFixed(2)).join(" ")}" fill="none" stroke="${col}" stroke-width=".35" stroke-dasharray="1.1 .6"/>`;
       const rot = land ? "" : ` transform="rotate(-90 ${pr.end[0]} ${pr.end[1] - R - 1.3})"`;
       s += `<g id="labpred"><circle cx="${pr.end[0]}" cy="${pr.end[1]}" r="${R}" fill="#80deea22" stroke="${col}" stroke-width=".28" stroke-dasharray=".7 .45"/><text x="${pr.end[0]}" y="${pr.end[1] - R - 0.7}" font-size="1.35" text-anchor="middle" fill="${col}" font-family="system-ui" font-weight="700"${rot}>Predicted</text></g>`;
+      if (pr.kiss) s += `<circle cx="${pr.kiss[0]}" cy="${pr.kiss[1]}" r="${R * 1.5}" fill="none" stroke="${bad}" stroke-width=".3" stroke-dasharray=".6 .4"/>`;
     }
-    if (good && showGhost()) res.cands.forEach((c, i) => { if (i !== showIdx && showIdx !== -1) return; const col = ["#b9f6ca", "#ffab91", "#ce93d8", "#fff59d", "#80cbc4"][i]; s += `<polyline points="${c.r.pts.map((q) => q[0].toFixed(2) + "," + q[1].toFixed(2)).join(" ")}" fill="none" stroke="${col}" stroke-width="${i === showIdx ? .45 : .3}"/><circle cx="${c.r.end[0]}" cy="${c.r.end[1]}" r="${R}" fill="none" stroke="${col}" stroke-width=".3"/>`; });
+    if (good && res.want) res.cands.forEach((c, i) => { if (i !== showIdx && showIdx !== -1) return; const col = ["#b9f6ca", "#ffab91", "#ce93d8", "#fff59d", "#80cbc4"][i]; s += `<polyline points="${c.r.pts.map((q) => q[0].toFixed(2) + "," + q[1].toFixed(2)).join(" ")}" fill="none" stroke="${col}" stroke-width="${i === showIdx ? .45 : .3}"/><circle cx="${c.r.end[0]}" cy="${c.r.end[1]}" r="${R}" fill="none" stroke="${col}" stroke-width=".3"/>`;
+      if (Lay.target && (i === showIdx || (showIdx === -1 && i === 0))){ const er = c.dist > 0.6 ? `<line id="laberr" x1="${c.r.end[0]}" y1="${c.r.end[1]}" x2="${Lay.target[0]}" y2="${Lay.target[1]}" stroke="${col}" stroke-width=".25" stroke-dasharray=".5 .4"/>` : ""; const rotE = land ? "" : ` transform="rotate(-90 ${c.r.end[0]} ${c.r.end[1] + R + 3.4})"`; s += er + `<text id="laberrtxt" x="${c.r.end[0]}" y="${c.r.end[1] + R + 3.4}" font-size="1.3" text-anchor="middle" fill="${col}" font-family="system-ui" font-weight="700"${rotE}>${c.dist.toFixed(1)} in off</text>`; } });
   }
-  if (Lay.target) s += `<g data-drag="tgt"><circle cx="${Lay.target[0]}" cy="${Lay.target[1]}" r="2.2" fill="#ffffff18" stroke="#fff" stroke-width=".25" stroke-dasharray=".8 .5"/><path d="M${Lay.target[0] - 1},${Lay.target[1]} h2 M${Lay.target[0]},${Lay.target[1] - 1} v2" stroke="#fff" stroke-width=".25"/></g>`;
+  if (Lay.target && wantTarget()) s += `<g data-drag="tgt"><circle cx="${Lay.target[0]}" cy="${Lay.target[1]}" r="2.2" fill="#ffffff18" stroke="#fff" stroke-width=".25" stroke-dasharray=".8 .5"/><path d="M${Lay.target[0] - 1},${Lay.target[1]} h2 M${Lay.target[0]},${Lay.target[1] - 1} v2" stroke="#fff" stroke-width=".25"/></g>`;
   for (const b of Lay.balls){ const c = ballCol(b.n), st = b.n > 8; s += `<g data-drag="b${Lay.balls.indexOf(b)}"><circle cx="${b.x}" cy="${b.y}" r="${R * 1.7}" fill="#000" fill-opacity="0"/>` + (st ? `<circle cx="${b.x}" cy="${b.y}" r="${R}" fill="#fafafa"/><clipPath id="cl${b.x | 0}_${b.y | 0}"><rect x="${b.x - R}" y="${b.y - R * .55}" width="${2 * R}" height="${R * 1.1}"/></clipPath><circle cx="${b.x}" cy="${b.y}" r="${R}" fill="${c}" clip-path="url(#cl${b.x | 0}_${b.y | 0})"/>` : `<circle cx="${b.x}" cy="${b.y}" r="${R}" fill="${b.n ? c : "#9e9e9e"}"/>`) + `<circle cx="${b.x}" cy="${b.y}" r="${R}" fill="none" stroke="${sel === b ? "#ffd54f" : b.n === Lay.ob ? "#fff" : "#0006"}" stroke-width="${sel === b || b.n === Lay.ob ? .35 : .12}"/><text x="${b.x}" y="${b.y + .42}" font-size="1.15" text-anchor="middle" fill="${b.n === 8 || b.n === 2 || b.n === 4 || b.n === 7 ? "#fff" : "#000"}" font-family="system-ui" font-weight="700" ${land ? "" : `transform="rotate(-90 ${b.x} ${b.y})"`}>${b.n || "?"}</text></g>`; }
   if (Lay.cb) s += `<g data-drag="cb"><circle cx="${Lay.cb[0]}" cy="${Lay.cb[1]}" r="${R * 1.7}" fill="#000" fill-opacity="0"/><circle cx="${Lay.cb[0]}" cy="${Lay.cb[1]}" r="${R}" fill="#fffef5" stroke="${sel === "cb" ? "#ffd54f" : "#0006"}" stroke-width=".2"/></g>`;
   s += `</g></svg></div>`;
@@ -410,6 +541,28 @@ function svgTable(esc){
     s += `</div><div class="labgrip" aria-hidden="true"><span class="gl"></span><b>↕</b><span class="gt">Scroll</span><span class="gl"></span></div></div>`;
   }
   return s + `</div>`;
+}
+
+function strokeHTML(esc, opt){
+  opt = opt || {};
+  const st = strokeOf();
+  const on = (cond) => cond ? " on" : "";
+  const wrap = opt.compact ? "labfs-stroke" : "labstroke";
+  let h = `<div class="${wrap}" id="labstroke">`;
+  h += `<div class="labstroke-row"><span class="meta">Tip</span>${[["follow","Follow"],["stun","Stun"],["draw","Draw"]].map(([k, l]) => `<button type="button" class="btn ghost${on(st.tip === k)}" data-ltip="${k}">${l}</button>`).join("")}</div>`;
+  h += `<div class="labstroke-row"><span class="meta">English</span>${[[-1,"Left"],[0,"None"],[1,"Right"]].map(([k, l]) => `<button type="button" class="btn ghost${on(st.side === k)}" data-lside="${k}">${l}</button>`).join("")}</div>`;
+  h += `<div class="labstroke-row"><span class="meta">Speed</span>${[["30","Soft"],["55","Medium"],["85","Firm"]].map(([k, l]) => `<button type="button" class="btn ghost${on(Math.abs(st.v0 - +k) <= 8)}" data-lspd="${k}">${l}</button>`).join("")}</div>`;
+  h += `<label class="labstroke-sl"><input type="range" id="lspd" min="20" max="120" step="1" value="${Math.round(st.v0)}" aria-label="Cue-ball speed in inches per second"><span id="lspdv">${Math.round(st.v0)} in/s</span></label>`;
+  if (!opt.compact) h += `<div class="meta">Stun leaves along the 90° tangent; follow bends the path forward, draw bends it back. Speed sets how far the cue ball travels, including rail rebounds. English changes the rebound angle off a cushion.</div>`;
+  return h + `</div>`;
+}
+function wireStroke(redraw){
+  document.querySelectorAll("[data-ltip]").forEach((b) => b.onclick = () => { setStroke({ tip: b.dataset.ltip }); if (redraw) redraw(); });
+  document.querySelectorAll("[data-lside]").forEach((b) => b.onclick = () => { setStroke({ side: +b.dataset.lside }); if (redraw) redraw(); });
+  document.querySelectorAll("[data-lspd]").forEach((b) => b.onclick = () => { setStroke({ v0: +b.dataset.lspd }); if (redraw) redraw(); });
+  const sl = document.getElementById("lspd"), lab = document.getElementById("lspdv");
+  if (sl) sl.oninput = () => { setStroke({ v0: +sl.value }); if (lab) lab.textContent = sl.value + " in/s"; };
+  if (sl) sl.onchange = () => { if (redraw) redraw(); };
 }
 
 function readoutHTML(esc){
@@ -423,23 +576,41 @@ function readoutHTML(esc){
   let h = `<div class="card labshot-msg"><div class="t">${title}</div><div class="meta">${typ === "cut" ? "Cut" : "Hit"} angle <b>${pk.cut.toFixed(1)}°</b> · ball-hit fraction ≈ ${(1 - Math.sin(pk.cut * Math.PI / 180)).toFixed(2)} · CB path ${(pk.dCG / 12).toFixed(1)} ft · OB path ${(pk.dOP / 12).toFixed(1)} ft</div>`;
   if (pk.blockCB) h += `<div class="bad">⚠ Cue ball path to the ghost ball is blocked</div>`;
   if (pk.blockOB) h += `<div class="bad">⚠ Object ball path to the pocket is blocked</div>`;
-  if (!showGhost() && res.pred && res.pred.r){
-    const e = res.pred.r;
-    h += `<div class="meta">Predicted roll-to stop (natural roll, medium speed)${e.scratch ? " · ⚠ scratch" : e.rails ? ` · ${e.rails} rail${e.rails === 1 ? "" : "s"}` : ""}.</div>`;
+  h += `</div>`;
+  if (res.want){
+    const c = res.cands[0];
+    if (!c){ h += `<div class="callout" id="labreco">No tip height, english or speed gets the cue ball to the object ball cleanly for this shot. Try another pocket.</div>`; }
+    else {
+      const near = c.dist <= 1 ? "right on your target" : c.inRing ? "inside your target ring" : "";
+      h += `<div class="card reco" id="labreco"><div class="t">Best stroke for your target</div><div class="desc"><b>Tip:</b> ${esc(c.tipVert)}<br><b>English:</b> ${esc(c.tipEnglish)}<br><b>Speed:</b> ${esc(c.speed)}</div><div class="meta" id="labrecoerr">Predicted stop: <b>${c.dist.toFixed(1)} in</b> (${(c.dist / 12).toFixed(1)} ft) from your target${near ? " · " + near : ""} · ${c.r.rails} rail${c.r.rails === 1 ? "" : "s"}${c.sens != null ? " · " + c.steady : ""}</div>`;
+      if (!c.inRing) h += `<div class="meta">This is the closest the model can get: no tip height, english or speed in range lands nearer for this pocket and cue ball position. Try another pocket or move the target.</div>`;
+      if (c.r.scratch) h += `<div class="bad">⚠ Scratch risk</div>`;
+      if (c.kiss) h += `<div class="bad">⚠ Possible kiss / contact with another ball</div>`;
+      if (c.obShort) h += `<div class="bad">⚠ Object ball may not reach the pocket at this speed</div>`;
+      h += `<div class="row"><button type="button" class="btn ghost" data-use="0">Try it in manual mode</button></div></div>`;
+    }
+  } else if (res.pred && res.pred.r){
+    const e = res.pred.r, m = res.manual || strokeOf();
+    const dx = e.end[0], dy = e.end[1];
+    h += `<div class="card" id="labpredcard"><div class="t">Where the cue ball will end up</div><div class="desc">${esc(strokeLabel(m))}</div><div class="meta">Predicted stop (cyan ball): about ${(dx / 12).toFixed(1)} ft from the left short rail and ${(dy / 12).toFixed(1)} ft from the top long rail${e.scratch ? " · ⚠ scratch" : e.rails ? ` · ${e.rails} rail${e.rails === 1 ? "" : "s"}` : " · no rails"}.</div>${e.kiss && !e.scratch ? `<div class="bad">⚠ Possible kiss / contact with another ball</div>` : ""}</div>`;
+  } else if (!res.want){
+    h += `<div class="callout" id="labpredcard">With this stroke the cue ball does not reach the object ball. Add speed.</div>`;
   }
-  return h + `</div>`;
+  return h;
 }
 
 function fsBarHTML(esc){
   const lk = isLocked();
   let h = `<div class="labfs-bar">`;
   h += `<button type="button" class="btn" id="labsnap">Screenshot</button>`;
-  h += `<button type="button" class="btn" id="labadd" aria-pressed="${pickOn}">Add balls</button>`;
+  h += `<button type="button" class="btn" id="labadd" aria-pressed="${pickOn}">${pickOn ? "Hide balls" : "Balls"}</button>`;
   h += `<button type="button" id="lablock" class="btn lablock-fs ${lk ? "on" : ""}" aria-pressed="${lk}">${lk ? "Unlock" : "Lock"}</button>`;
   h += `<button type="button" class="btn" id="labfsx">Exit full screen</button>`;
   h += `</div>`;
   if (window.TableCapture) h += `<div class="labfs-sub"><button type="button" class="btn ghost" id="labproj">📽 Project on table</button></div>`;
+  h += `<div class="labfs-sub"><button type="button" class="btn ghost" id="lwantbtn" aria-pressed="${wantTarget()}">${wantTarget() ? "Target: On" : "Target: Off"}</button></div>`;
   h += `<div class="labfs-sub"><button type="button" class="btn ghost" id="lghostbtn" aria-pressed="${showGhost()}">${showGhost() ? "Hide aim marker" : "Show aim marker"}</button>${SHOTTYPES.map(([k, l]) => `<button type="button" class="btn ghost ${Lay.shotType === k ? "on" : ""}" data-ltype="${k}">${l}</button>`).join("")}</div>`;
+  if (!wantTarget()) h += strokeHTML(esc, { compact: true });
   if ((Lay.shotType === "bank" || Lay.shotType === "kick")) h += `<div class="labfs-sub"><button type="button" class="btn ghost" id="lrailauto">Auto rail</button><span class="meta">${Lay.rail && Lay.rail !== "auto" ? "Banking off the " + RAILNAME[Lay.rail] + "." : "Rail: Auto (nearest sensible)."}</span></div>`;
   if (Lay.pocket && Lay.pocket !== "auto") h += `<div class="labfs-sub"><button type="button" class="btn ghost" id="lpkauto">Auto pocket</button><span class="meta">Aiming at the ${PKNAME[Lay.pocket]}. Tap that pocket again for Auto.</span></div>`;
   if (shotMsg) h += `<div class="meta labfs-status" id="labsnapmsg">${esc(shotMsg)}</div>`;
@@ -486,7 +657,7 @@ window.renderLab = function($, esc, save, st){
   load();
   wireFSOnce();
   $("#title").textContent = "Shot Lab";
-  $("#headx").innerHTML = `<div class="chips">${[["table","Table"],["photo","📷 Photo"],["cap","🎥 Capture"],["saved","Saved"]].map(([k, l]) => `<button class="chip ${(st.labtab || "table") === k ? "on" : ""}" data-lt="${k}">${l}</button>`).join("")}</div>`;
+  $("#headx").innerHTML = `<div class="chips">${[["table","Table"],["photo","📷 Photo"],["cap","🎥 Capture"],["saved","Drills"]].map(([k, l]) => `<button class="chip ${(st.labtab || "table") === k ? "on" : ""}" data-lt="${k}">${l}</button>`).join("")}</div>`;
   document.querySelectorAll("[data-lt]").forEach((b) => b.onclick = () => { st.labtab = b.dataset.lt; window.renderLab($, esc, save, st); });
   const tab = st.labtab || "table";
   if (tab !== "table" && fsOn) { fsOn = false; pickOn = false; document.body.classList.remove("labfs-on"); document.body.style.top = ""; try { const ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex && (document.fullscreenElement || document.webkitFullscreenElement)) ex.call(document); } catch (e) {} }
@@ -496,28 +667,31 @@ window.renderLab = function($, esc, save, st){
   if (tab === "saved") return renderSaved($, esc, save, st);
   const draw = () => {
     if (Lay.balls.length && !Lay.balls.some((b) => b.n === Lay.ob)) Lay.ob = Lay.balls[0].n;
-    res = analyze(Lay, T);
+    res = analyzeCached();
     let h = `<div class="callout warnc"><b>Approximate training aid, not a physics simulator.</b> Paths use simple friction, rail-bounce and throw models from published trends (Dr. Dave TPs); real cloth, balls, cushions and your stroke will differ. Use it to plan, then test on the table.</div>`;
     h += `<div class="row"><select id="lsize">${Object.entries(TABLES).map(([k, t]) => `<option value="${k}" ${Lay.size === k ? "selected" : ""}>${t.name}</option>`).join("")}</select><select id="ltype" aria-label="Shot type">${SHOTTYPES.map(([k, l]) => `<option value="${k}" ${Lay.shotType === k ? "selected" : ""}>Shot: ${l}</option>`).join("")}</select><select id="lpk"><option value="auto">Pocket: Auto</option>${pockets(T).map((p) => `<option value="${p[0]}" ${Lay.pocket === p[0] ? "selected" : ""}>Pocket: ${PKNAME[p[0]]}</option>`).join("")}</select>${(Lay.shotType === "bank" || Lay.shotType === "kick") ? `<select id="lrail" aria-label="Bank rail"><option value="auto" ${Lay.rail === "auto" ? "selected" : ""}>Rail: Auto</option>${RAILIDS.map((r) => `<option value="${r}" ${Lay.rail === r ? "selected" : ""}>Rail: ${RAILNAME[r]}</option>`).join("")}</select>` : ""}</div>`;
-    h += `<label class="tog big" id="lghostlab"><input type="checkbox" id="lghost" ${showGhost() ? "checked" : ""}> Show cue-ball aim marker</label><div class="meta">${showGhost() ? "The dashed white circle at the object ball is where the cue ball's center should be at contact." : "Aim marker hidden. The outlined ball labeled Predicted is where a rolling cue ball should stop — not the dashed target ring."}</div>`;
+    h += `<label class="tog big" id="lwantlab"><input type="checkbox" id="lwant" ${wantTarget() ? "checked" : ""}> Desired cue ball location</label><div class="meta" id="lwantmsg">${wantTarget() ? "ON: drag the dashed target ring to where you want the cue ball to stop. The lab searches tip height, english and speed and recommends the stroke that lands closest." : "OFF: no target. Set your own tip, english and speed with the controls below and the lab shows where the cue ball will stop."}</div>`;
+    h += `<label class="tog big" id="lghostlab"><input type="checkbox" id="lghost" ${showGhost() ? "checked" : ""}> Show cue-ball aim marker</label><div class="meta">${showGhost() ? "The dashed white circle at the object ball is where the cue ball's center should be at contact." : "Aim marker hidden."}</div>`;
+    if (!wantTarget()) h += strokeHTML(esc);
     h += `<div id="tblwrap" class="${fsOn ? "labfs-overlay" : ""}">`;
     if (fsOn) h += fsBarHTML(esc) + `<div class="labfs-stage">`;
     h += svgTable(esc);
-    if (fsOn) h += `</div>` + readoutHTML(esc) + (pickOn ? pickerHTML(esc) : "");
+    if (fsOn) h += `</div>` + readoutHTML(esc);
+    if (!fsOn || pickOn) h += pickerHTML(esc);
     h += `</div>`;
     if (!fsOn){
       h += readoutHTML(esc);
-      h += `<div class="meta">Drag the cue ball, balls and the dashed target ring (where you want the cue ball to finish). Choose Cut, Bank or Kick, then tap a pocket (and a rail, or leave Rail on Auto). Tap a ball to make it the object ball. To scroll, drag the strip beside the table, the brown rail or the felt, or lock the table with the padlock. Rotate the phone for a bigger landscape table.</div>`;
-      h += pickerHTML(esc);
+      h += `<div class="meta">Drag the cue ball and balls${wantTarget() ? " and the dashed target ring (where you want the cue ball to finish)" : ""}. Choose Cut, Bank or Kick, then tap a pocket (and a rail, or leave Rail on Auto). Tap a ball to make it the object ball. To scroll, drag the strip beside the table, the brown rail or the felt, or lock the table with the padlock. Rotate the phone for a bigger landscape table.</div>`;
     }
     if (sel && sel !== "cb") h += `<div class="card"><b>Selected: ball ${sel.n || "?"}</b><div class="row"><button class="btn" id="mkob">Make object ball</button><select id="setn"><option value="">Set number…</option>${[...Array(15)].map((_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("")}</select><button class="btn ghost" id="delb">Remove</button></div></div>`;
-    if (res.ok){
+    if (res.ok && res.want){
       if (!res.cands.length) h += `<div class="callout">No candidate reaches the object ball cleanly. Try another pocket.</div>`;
-      h += res.cands.map((c, i) => `<div class="card cand ${i === showIdx ? "on" : ""}" data-ci="${i}"><div class="t">${i + 1}. ${esc(c.tip)} · ${c.speed}</div><div class="meta">Ends ${(c.dist).toFixed(0)} in from your target · ${c.r.rails} rail${c.r.rails === 1 ? "" : "s"} · cue ball arrives with ${c.kc > 0.8 ? "natural roll" : c.kc > 0.2 ? "some follow" : c.kc > -0.2 ? "stun (no spin)" : "draw"}</div><div class="meta">Throw estimate ≈ ${c.th.toFixed(1)}° (≈ ${c.miss.toFixed(1)} in at the pocket) - aim a touch thicker${c.side ? "; sidespin also squirts and throws, adjust" : ""}</div>${c.r.scratch ? `<div class="bad">⚠ Scratch risk</div>` : ""}${c.kiss ? `<div class="bad">⚠ Possible kiss / contact with another ball</div>` : ""}${c.obShort ? `<div class="bad">⚠ Object ball may not reach the pocket at this speed</div>` : ""}</div>`).join("");
+      else h += `<div class="meta">Other strokes that also finish near your target (tap one to see its path):</div>`;
+      h += res.cands.map((c, i) => `<div class="card cand ${i === showIdx ? "on" : ""}" data-ci="${i}"><div class="t">${i + 1}. ${esc(c.tip)} · ${esc(c.speed)}</div><div class="meta">Predicted stop <b>${(c.dist).toFixed(1)} in</b> from your target${c.inRing ? " (inside the ring)" : ""} · ${c.r.rails} rail${c.r.rails === 1 ? "" : "s"} · cue ball arrives with ${c.kc > 0.8 ? "natural roll" : c.kc > 0.2 ? "some follow" : c.kc > -0.2 ? "stun (no spin)" : "draw"} · ${esc(c.steady)}</div><div class="meta">Throw estimate ≈ ${c.th.toFixed(1)}° (≈ ${c.miss.toFixed(1)} in at the pocket) - aim a touch thicker${c.side ? "; sidespin also squirts and throws, adjust" : ""}</div>${c.r.scratch ? `<div class="bad">⚠ Scratch risk</div>` : ""}${c.kiss ? `<div class="bad">⚠ Possible kiss / contact with another ball</div>` : ""}${c.obShort ? `<div class="bad">⚠ Object ball may not reach the pocket at this speed</div>` : ""}<div class="row"><button type="button" class="btn ghost" data-use="${i}">Try it in manual mode</button></div></div>`).join("");
       h += `<div class="row"><button class="btn ghost" id="showall">${showIdx === -1 ? "Show one path" : "Show all paths"}</button></div>`;
     }
-    h += `<div class="card"><div class="t">Save layout</div><input type="text" id="lname" placeholder="Name (e.g. 'Right cut, side pocket')" value="${esc(Lay.name || "")}"><textarea id="lnotes" placeholder="Notes">${esc(Lay.notes || "")}</textarea><div class="row"><button class="btn" id="lsave">Save</button><button class="btn ghost" id="lreset">Reset table</button></div></div>`;
-    h += `<details><summary>How the suggestions work</summary><div class="inner desc">Ghost ball and cut angle from simple geometry. Bank and kick shots use mirror-image (equal-angle) aim across the chosen rail, with the table's real size; Rail: Auto picks the shortest clean one-rail path. After contact the cue ball keeps the tangent part of its speed and its spin; friction bends it from the tangent line (stun) toward the 30° roll line or back for draw (the trisect and 30° rules come out of this). The Predicted marker (when the aim marker is hidden) uses a natural rolling cue ball at medium speed, independent of your target ring, and can bounce off one or two rails. Rails bounce with a restitution of ${E_RAIL}, so rebound angles come out wider than the approach (TP 6.3). Throw uses a rough 0-5° estimate (largest near half-ball and at slow speed). Candidates: 7 tip heights × 4 speeds (+ left/right english), ranked by how close the cue ball ends to your target, with penalties for scratches, kisses and short object balls. This is a training aid, not a physics simulator: cloth, cushions, throw, and spin transfer on banks will differ on a real table.</div></details>`;
+    h += `<div class="card"><div class="t">Save as drill</div><div class="meta">Stores the balls, shot type, rail, pocket, and the current tip / speed / english. Open it later from the Drills tab.</div><input type="text" id="lname" placeholder="Name (e.g. 'Right cut, stun to the side')" value="${esc(Lay.name || "")}"><textarea id="lnotes" placeholder="Notes">${esc(Lay.notes || "")}</textarea><div class="row"><button class="btn" id="lsave">Save drill</button><button class="btn ghost" id="lreset">Reset table</button></div></div>`;
+    h += `<details><summary>How the suggestions work</summary><div class="inner desc">Ghost ball and cut angle from simple geometry. Bank and kick shots use mirror-image (equal-angle) aim across the chosen rail, with the table's real size; Rail: Auto picks the shortest clean one-rail path. After contact the cue ball keeps the tangent part of its speed and its spin; friction bends it from the tangent line (stun) toward the 30° roll line or back for draw (the trisect and 30° rules come out of this). The Predicted marker (target OFF) uses the tip, speed and english you set with the Follow / Stun / Draw, english and speed controls, and can bounce off the rails. Stun leaves along the 90° tangent; follow and draw bend the path after contact; speed sets travel distance; sidespin changes the rebound off a cushion. Rails bounce with a restitution of ${E_RAIL}, so rebound angles come out wider than the approach (TP 6.3). Throw uses a rough 0-5° estimate (largest near half-ball and at slow speed). Desired cue ball location: when ON, the lab runs the same physics over a grid of tip heights (1/8-tip steps), english (1/4 steps) and speeds (15-120 in/s, the app's Soft to Power range), then refines the best starting points one small step at a time, and ranks strokes by how close the cue ball stops to your target (scratches, kisses, an object ball that can't reach the pocket, extra rails and strokes whose landing swings a lot with a 3% speed change are all penalised). When OFF there is no target: you set the stroke with the existing tip / english / speed controls and the Predicted ball shows where the cue ball stops. This is a training aid, not a physics simulator: cloth, cushions, throw, and spin transfer on banks will differ on a real table.</div></details>`;
     $("#main").innerHTML = h; wire();
   };
   _redraw = draw;
@@ -529,14 +703,20 @@ window.renderLab = function($, esc, save, st){
     const rauto = $("#lrailauto"); if (rauto) rauto.onclick = () => { Lay.rail = "auto"; persist(); draw(); };
     const lpk = $("#lpk"); if (lpk) lpk.onchange = (e) => { setPocket(e.target.value); draw(); };
     const auto = $("#lpkauto"); if (auto) auto.onclick = () => { setPocket("auto"); draw(); };
+    const wt = $("#lwant"); if (wt) wt.onchange = (e) => { setWantTarget(e.target.checked); showIdx = 0; draw(); };
+    const wtb = $("#lwantbtn"); if (wtb) wtb.onclick = () => { setWantTarget(!wantTarget()); showIdx = 0; draw(); };
+    const wtd = $("#lwantdock"); if (wtd) wtd.onclick = () => { setWantTarget(!wantTarget()); showIdx = 0; draw(); };
+    document.querySelectorAll("[data-use]").forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); const c = res && res.cands[+b.dataset.use]; if (!c) return; strokeFromCand(c); setWantTarget(false); draw(); });
     const gh = $("#lghost"); if (gh) gh.onchange = (e) => { setShowGhost(e.target.checked); draw(); };
     const ghbtn = $("#lghostbtn"); if (ghbtn) ghbtn.onclick = () => { setShowGhost(!showGhost()); draw(); };
+    const ghd = $("#lghostdock"); if (ghd) ghd.onclick = () => { setShowGhost(!showGhost()); draw(); };
+    wireStroke(draw);
     const mk = $("#mkob"); if (mk) mk.onclick = () => { Lay.ob = sel.n; persist(); draw(); };
     const sn = $("#setn"); if (sn) sn.onchange = (e) => { const n = +e.target.value; const o = Lay.balls.find((b) => b.n === n && b !== sel); if (o) o.n = 0; sel.n = n; persist(); draw(); };
     const db = $("#delb"); if (db) db.onclick = () => { Lay.balls.splice(Lay.balls.indexOf(sel), 1); if (Lay.ob === sel.n) Lay.ob = Lay.balls[0] ? Lay.balls[0].n : null; sel = null; persist(); draw(); };
     document.querySelectorAll(".cand").forEach((c) => c.onclick = () => { showIdx = +c.dataset.ci; draw(); });
     const sa = $("#showall"); if (sa) sa.onclick = () => { showIdx = showIdx === -1 ? 0 : -1; draw(); };
-    $("#lsave").onclick = () => { Lay.name = $("#lname").value.trim() || ("Layout " + new Date().toLocaleString()); Lay.notes = $("#lnotes").value; const all = LS("pt_layouts", []); all.unshift(Object.assign(JSON.parse(JSON.stringify(Lay)), { date: new Date().toISOString() })); SS("pt_layouts", all); persist(); alert("Saved: " + Lay.name); };
+    $("#lsave").onclick = () => { Lay.name = $("#lname").value.trim() || ("Drill " + new Date().toLocaleString()); Lay.notes = $("#lnotes").value; persist(); const all = allDrills(); all.unshift(currentDrill(Lay.name, Lay.notes)); saveDrills(all); alert("Saved drill: " + Lay.name + ". Find it under Drills."); };
     $("#lreset").onclick = () => { Lay = defLayout(); T = TABLES["9"]; sel = null; persist(); draw(); };
     const fsbtn = $("#labfsbtn"); if (fsbtn) fsbtn.onclick = () => enterFS();
     const fsx = $("#labfsx"); if (fsx) fsx.onclick = () => exitFS();
@@ -607,17 +787,93 @@ window.renderLab = function($, esc, save, st){
   window.onorientationchange = () => { if (st.view === "lab") draw(); };
 };
 
-function renderSaved($, esc, save, st){
-  const all = LS("pt_layouts", []);
-  let h = `<div class="row"><button class="btn" id="exp">Export all (JSON)</button><label class="btn ghost" style="display:inline-flex;align-items:center;justify-content:center">Import JSON<input type="file" id="imp" accept="application/json,.json" style="display:none"></label></div>`;
-  h += all.length ? all.map((l, i) => `<div class="card"><div class="t">${esc(l.name)}</div><div class="meta">${new Date(l.date).toLocaleString()} · ${TABLES[l.size] ? TABLES[l.size].name : l.size} · ${l.balls.length} object ball(s)</div>${l.notes ? `<div class="desc">${esc(l.notes)}</div>` : ""}<div class="row"><button class="btn" data-ld="${i}">Load</button><button class="btn ghost" data-del="${i}">Delete</button></div></div>`).join("") : `<div class="callout">No saved layouts yet. Set up a shot on the Table tab and tap Save.</div>`;
-  $("#main").innerHTML = h;
-  document.querySelectorAll("[data-ld]").forEach((b) => b.onclick = () => { const lay = all[+b.dataset.ld]; SS("pt_lab_cur", lay); SS("pt_lab_pocket", (lay && lay.pocket) || "auto"); SS("pt_lab_shotType", (lay && lay.shotType) || "cut"); SS("pt_lab_rail", (lay && lay.rail) || "auto"); st.labtab = "table"; window.renderLab($, esc, save, st); });
-  document.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => { if (confirm("Delete this layout?")) { all.splice(+b.dataset.del, 1); SS("pt_layouts", all); renderSaved($, esc, save, st); } });
-  $("#exp").onclick = () => { const blob = new Blob([JSON.stringify({ app: "Road Warrior Shot Lab", version: 1, layouts: all }, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "road-warrior-shotlab-layouts.json"; document.body.appendChild(a); a.click(); a.remove(); };
-  $("#imp").onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { try { const j = JSON.parse(t); const arr = Array.isArray(j) ? j : j.layouts || [j]; const ok = arr.filter((l) => l && l.balls && l.size); SS("pt_layouts", ok.concat(all)); alert("Imported " + ok.length + " layout(s)."); renderSaved($, esc, save, st); } catch (err) { alert("That file isn't a Shot Lab JSON export."); } }); };
+function uid(){ return "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function layoutToDrill(l){
+  return {
+    id: l.id || uid(),
+    name: l.name || "Untitled drill",
+    notes: l.notes || "",
+    date: l.date || new Date().toISOString(),
+    size: l.size || "9",
+    cb: l.cb, balls: (l.balls || []).map((b) => ({ n: b.n, x: b.x, y: b.y })),
+    ob: l.ob, pocket: l.pocket || "auto", target: l.target,
+    shotType: l.shotType || "cut", rail: l.rail || "auto",
+    stroke: l.stroke || null
+  };
 }
-window.ShotLab = { analyze, predictCB, TABLES, pockets, R, approach, simCB, evalPocket, evalBank, evalKick, PKNAME, RAILNAME, RAILIDS, showGhost, setShowGhost, captureTable };
+function migrateDrills(){
+  const cur = LS("pt_drills", []);
+  const old = LS("pt_layouts", []);
+  if (!old.length) return cur;
+  const have = new Set(cur.map((d) => (d.name || "") + "|" + (d.date || "")));
+  old.forEach((l) => {
+    const rec = layoutToDrill(l);
+    const k = rec.name + "|" + rec.date;
+    if (!have.has(k)){ have.add(k); cur.push(rec); }
+  });
+  SS("pt_drills", cur);
+  SS("pt_layouts", []);
+  return cur;
+}
+function allDrills(){ return migrateDrills(); }
+function saveDrills(all){ SS("pt_drills", all); }
+function currentDrill(name, notes){
+  return layoutToDrill(Object.assign(JSON.parse(JSON.stringify(Lay)), { name: name, notes: notes || "", date: new Date().toISOString(), id: uid(), stroke: strokeOf() }));
+}
+function loadDrill(d){
+  if (!d) return;
+  Lay = Object.assign(defLayout(), {
+    size: d.size || "9", cb: d.cb, balls: (d.balls || []).map((b) => ({ n: b.n, x: b.x, y: b.y })),
+    ob: d.ob, pocket: d.pocket || "auto", target: d.target,
+    shotType: d.shotType || "cut", rail: d.rail || "auto",
+    name: d.name || "", notes: d.notes || ""
+  });
+  T = TABLES[Lay.size] || TABLES["9"];
+  if (d.stroke) { setStroke(d.stroke); setWantTarget(false); }
+  persist();
+}
+
+function renderSaved($, esc, save, st){
+  const all = allDrills();
+  let h = `<div class="callout">Save a shot from the Table tab — balls, pocket, Cut/Bank/Kick, rail, and the current tip/speed/english — then load it back, project it, or open it in Table Capture.</div>`;
+  h += `<div class="row"><button class="btn" id="exp">Export drills (JSON)</button><label class="btn ghost" style="display:inline-flex;align-items:center;justify-content:center">Import JSON<input type="file" id="imp" accept="application/json,.json" style="display:none"></label></div>`;
+  if (!all.length) h += `<div class="callout">No drills yet. Set up a shot on the Table tab and tap Save as drill.</div>`;
+  all.forEach((l, i) => {
+    const typ = (l.shotType === "bank" || l.shotType === "kick") ? l.shotType[0].toUpperCase() + l.shotType.slice(1) : "Cut";
+    const stroke = l.stroke ? strokeLabel(Object.assign({ tip: "follow", v0: 55, side: 0 }, l.stroke)) : "";
+    h += `<div class="card" data-drill="${esc(l.id)}"><div class="t">${esc(l.name)}</div><div class="meta">${l.date ? esc(new Date(l.date).toLocaleString()) : ""} · ${esc(TABLES[l.size] ? TABLES[l.size].name : l.size)} · ${typ}${(l.rail && l.rail !== "auto") ? " off the " + RAILNAME[l.rail] : ""} · ${(l.balls || []).length} object ball(s)${stroke ? " · " + esc(stroke) : ""}</div>`;
+    if (l.notes) h += `<div class="desc">${esc(l.notes)}</div>`;
+    h += `<div class="row"><button class="btn" data-ld="${i}">Load in Shot Lab</button><button class="btn ghost" data-dup="${i}">Duplicate</button></div>`;
+    h += `<div class="row"><button class="btn ghost" data-ren="${i}">Rename</button><button class="btn ghost" data-del="${i}">Delete</button></div>`;
+    h += `<div class="row"><button class="btn ghost" data-proj="${i}">📽 Project</button><button class="btn ghost" data-cap="${i}">Open in Capture</button></div></div>`;
+  });
+  $("#main").innerHTML = h;
+  const goTable = (d) => { loadDrill(d); st.labtab = "table"; window.renderLab($, esc, save, st); };
+  document.querySelectorAll("[data-ld]").forEach((b) => b.onclick = () => goTable(all[+b.dataset.ld]));
+  document.querySelectorAll("[data-dup]").forEach((b) => b.onclick = () => {
+    const src = all[+b.dataset.dup], copy = layoutToDrill(JSON.parse(JSON.stringify(src)));
+    copy.id = uid(); copy.name = (src.name || "Drill") + " copy"; copy.date = new Date().toISOString();
+    all.unshift(copy); saveDrills(all); renderSaved($, esc, save, st);
+  });
+  document.querySelectorAll("[data-ren]").forEach((b) => b.onclick = () => {
+    const d = all[+b.dataset.ren]; const n = prompt("Rename this drill:", d.name || "");
+    if (n == null) return; d.name = n.trim() || d.name; saveDrills(all); renderSaved($, esc, save, st);
+  });
+  document.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => { if (confirm("Delete this drill?")) { all.splice(+b.dataset.del, 1); saveDrills(all); renderSaved($, esc, save, st); } });
+  document.querySelectorAll("[data-proj]").forEach((b) => b.onclick = () => {
+    const d = all[+b.dataset.proj]; loadDrill(d);
+    if (window.TableCapture && TableCapture.projectShotLab) TableCapture.projectShotLab(Lay);
+  });
+  document.querySelectorAll("[data-cap]").forEach((b) => b.onclick = () => {
+    const d = all[+b.dataset.cap]; loadDrill(d);
+    if (window.TableCapture && TableCapture.openLayout) TableCapture.openLayout(TableCapture.fromShotLab(Lay));
+    st.labtab = "cap"; window.renderLab($, esc, save, st);
+  });
+  $("#exp").onclick = () => { const blob = new Blob([JSON.stringify({ app: "Road Warrior drills", version: 1, drills: all }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "road-warrior-drills.json"; document.body.appendChild(a); a.click(); a.remove(); };
+  $("#imp").onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((txt) => { try { const j = JSON.parse(txt); const arr = Array.isArray(j) ? j : j.drills || j.layouts || [j]; const ok = arr.filter((l) => l && l.balls && l.size).map(layoutToDrill); saveDrills(ok.concat(allDrills())); alert("Imported " + ok.length + " drill(s)."); renderSaved($, esc, save, st); } catch (err) { alert("That file isn't a drill or Shot Lab JSON export."); } }); };
+}
+
+window.ShotLab = { analyze, predictCB, solveTarget, leaveVel, wantTarget, setWantTarget, tipLabel, speedLabel, strokeFromCand, tipModeOf, MU_R, G, TABLES, pockets, R, approach, simCB, evalPocket, evalBank, evalKick, PKNAME, RAILNAME, RAILIDS, showGhost, setShowGhost, captureTable, strokeOf, setStroke, strokeHTML, wireStroke, strokeLabel, TIPMODES, SPEEDS, allDrills, saveDrills, loadDrill, currentDrill, layoutToDrill };
 })();
 // ---------- Photo to layout (all on-device; nothing is uploaded) ----------
 (function(){

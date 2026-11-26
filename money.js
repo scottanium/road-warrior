@@ -1,7 +1,7 @@
 // Money Tracker: optional win/loss ledger. Manual entry only; stored on this phone ("pt_money", settings "pt_money_set").
 (function(){
-const Lg = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
-const Sg = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const Lg = window.RW.Lg; // shared helper (shared/util.js)
+const Sg = window.RW.Sg;
 const num = (v) => { if (v === "" || v == null) return null; const n = parseFloat(String(v).replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : null; };
 const r2 = (n) => Math.round(n * 100) / 100;
 const money = (n) => n == null ? "—" : (n < 0 ? "−$" : "$") + Math.abs(r2(n)).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });

@@ -182,7 +182,12 @@
       if (b.dataset.tq === "back") { if (i > 0) { i -= 1; show(); } }
       else if (b.dataset.tq === "skip") close(true);
       else if (b.dataset.tq === "next") {
-        if (i >= STEPS.length - 1) { prevView = null; close(true); }
+        if (i >= STEPS.length - 1) {
+          // Stay on More after a replay; first-run (day prompt still pending) should land on Today so the prompt can appear.
+          const pending = window.PT_DayPrompt && !PT_DayPrompt.askedToday();
+          prevView = pending ? "today" : null;
+          close(true);
+        }
         else { i += 1; show(); }
       }
     });

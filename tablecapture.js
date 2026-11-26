@@ -124,7 +124,28 @@ function diagram(lay, o){ o = o || {}; const T = dims(lay.size), L = T.L, W = T.
     if (b.n > 0) s += `<text y=".38" text-anchor="middle" font-size="1.05" font-weight="700" fill="${dk && !stp ? "#fff" : "#000"}" style="pointer-events:none">${b.n}</text>`;
     if (o.edit) s += `<circle r="${R + 1.6}" fill="#000" fill-opacity="0"/>`;
     s += `</g>`; });
+  if (o.shot !== false) s += shotOverlay(lay);
   return s + `</svg>`; }
+function shotOverlay(lay){
+  const S = window.ShotLab; if (!S || !S.analyze) return "";
+  const L = toShotLab(lay), T = dims(lay.size);
+  if (!L.cb || !L.balls.length) return "";
+  const res = S.analyze(L, T, { want: false }); if (!res || !res.pk) return "";
+  const pk = res.pk, good = res.ok, aimCol = good ? "#ffd54f" : "#ff6b6b", obCol = good ? "#81d4fa" : "#ff6b6b";
+  let s = "";
+  if (pk.type === "kick" && pk.hit && L.cb) s += `<line x1="${L.cb[0]}" y1="${L.cb[1]}" x2="${pk.hit[0]}" y2="${pk.hit[1]}" stroke="${aimCol}" stroke-width=".35"/><line x1="${pk.hit[0]}" y1="${pk.hit[1]}" x2="${pk.Gb[0]}" y2="${pk.Gb[1]}" stroke="${aimCol}" stroke-width=".35"/>`;
+  else if (L.cb && pk.Gb) s += `<line x1="${L.cb[0]}" y1="${L.cb[1]}" x2="${pk.Gb[0]}" y2="${pk.Gb[1]}" stroke="${aimCol}" stroke-width=".35"/>`;
+  if (pk.type === "bank" && pk.hit) s += `<line x1="${pk.Gb[0] + pk.u[0] * 2 * R}" y1="${pk.Gb[1] + pk.u[1] * 2 * R}" x2="${pk.hit[0]}" y2="${pk.hit[1]}" stroke="${obCol}" stroke-width=".35"/><line x1="${pk.hit[0]}" y1="${pk.hit[1]}" x2="${pk.P[0]}" y2="${pk.P[1]}" stroke="${obCol}" stroke-width=".35" stroke-dasharray="1 .6"/>`;
+  else if (pk.P && pk.u) s += `<line x1="${pk.Gb[0] + pk.u[0] * 2 * R}" y1="${pk.Gb[1] + pk.u[1] * 2 * R}" x2="${pk.P[0]}" y2="${pk.P[1]}" stroke="${obCol}" stroke-width=".35" stroke-dasharray="1 .6"/>`;
+  if (S.showGhost() && pk.Gb) s += `<circle cx="${pk.Gb[0]}" cy="${pk.Gb[1]}" r="${R}" fill="none" stroke="${good ? "#fff" : "#ff6b6b"}" stroke-width=".2" stroke-dasharray=".6 .4"/>`;
+  else if (res.pred && res.pred.r){
+    const pr = res.pred.r, col = "#80deea";
+    s += `<polyline points="${pr.pts.map((q) => q[0].toFixed(2) + "," + q[1].toFixed(2)).join(" ")}" fill="none" stroke="${col}" stroke-width=".35" stroke-dasharray="1.1 .6"/>`;
+    s += `<circle cx="${pr.end[0]}" cy="${pr.end[1]}" r="${R}" fill="#80deea22" stroke="${col}" stroke-width=".28" stroke-dasharray=".7 .45"/>`;
+    s += `<text x="${pr.end[0]}" y="${pr.end[1] - R - 0.7}" font-size="1.35" text-anchor="middle" fill="${col}" font-family="system-ui" font-weight="700">Predicted</text>`;
+  }
+  return s;
+}
 function svgPt(svg, e){ const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; }
 
 // ---------- projector ----------
@@ -156,11 +177,19 @@ function pjBar(){ const b = document.getElementById("tcpbar"), sh = document.get
   const S = window.ShotLab, ghostOn = S ? S.showGhost() : true, typ = (PJ.lay && PJ.lay.shotType) || "cut";
   let h = `<div class="tcprow">${ch("x", "Exit", false)}${PJ.lay ? ch("both", "Both", PJ.show === "both") + ch("balls", "Balls", PJ.show === "balls") + ch("lines", "Lines", PJ.show === "lines") : ""}${ch("grid", "Test grid", PJ.grid)}${ch("cal", "Calibrate", PJ.cal)}${ch("hide", "Hide controls", false)}</div>`;
   if (PJ.lay) h += `<div class="tcprow">${ch("ghost", ghostOn ? "Hide aim marker" : "Show aim marker", ghostOn)}${[["cut","Cut"],["bank","Bank"],["kick","Kick"]].map(([k, l]) => ch("type-" + k, l, typ === k)).join("")}</div>`;
+  if (PJ.lay && !ghostOn && S && S.strokeOf){
+    const st = S.strokeOf();
+    h += `<div class="tcprow">${ch("tip-follow","Follow",st.tip==="follow")}${ch("tip-stun","Stun",st.tip==="stun")}${ch("tip-draw","Draw",st.tip==="draw")}${ch("side--1","Left",st.side===-1)}${ch("side-0","None",!st.side)}${ch("side-1","Right",st.side===1)}</div>`;
+    h += `<div class="tcprow">${ch("spd-30","Soft",Math.abs(st.v0-30)<=8)}${ch("spd-55","Medium",Math.abs(st.v0-55)<=8)}${ch("spd-85","Firm",Math.abs(st.v0-85)<=8)}</div>`;
+  }
   if (PJ.cal) h += `<div class="tcprow">${[1, 2, 3, 4].map((n) => ch("c" + (n - 1), "Corner " + n, PJ.sel === n - 1)).join("")}${ch("c4", "All", PJ.sel === 4)}${ch("l", "◀", false)}${ch("u", "▲", false)}${ch("d", "▼", false)}${ch("r", "▶", false)}${ch("fine", PJ.fine ? "Step 0.5 px" : "Step 5 px", false)}${ch("reset", "Reset", false)}</div><div class="tcpnote">Drag each numbered handle onto its table corner (where the cushion noses meet). Corner 1 is the same corner you tapped as 1 in the camera setup. Use the arrows for fine steps, then check with the test grid.</div>`;
   b.innerHTML = h;
   b.querySelectorAll("[data-pj]").forEach((x) => x.onclick = (e) => { e.stopPropagation(); const k = x.dataset.pj, st = PJ.fine ? 0.5 : 5;
     if (k === "x") return closeProjector(); if (k === "both" || k === "balls" || k === "lines") PJ.show = k; else if (k === "grid") PJ.grid = !PJ.grid; else if (k === "cal") PJ.cal = !PJ.cal; else if (k === "hide") PJ.bar = false;
     else if (k === "ghost"){ if (window.ShotLab) window.ShotLab.setShowGhost(!window.ShotLab.showGhost()); }
+    else if (k.slice(0, 4) === "tip-" && window.ShotLab) window.ShotLab.setStroke({ tip: k.slice(4) });
+    else if (k.slice(0, 5) === "side-" && window.ShotLab) window.ShotLab.setStroke({ side: +k.slice(5) });
+    else if (k.slice(0, 4) === "spd-" && window.ShotLab) window.ShotLab.setStroke({ v0: +k.slice(4) });
     else if (k.slice(0, 5) === "type-" && PJ.lay){ PJ.lay.shotType = k.slice(5); try { localStorage.setItem("pt_lab_shotType", JSON.stringify(PJ.lay.shotType)); } catch (er) {} }
     else if (k[0] === "c" && k.length === 2) PJ.sel = +k[1]; else if (k === "l") return nudge(-st, 0); else if (k === "r") return nudge(st, 0); else if (k === "u") return nudge(0, -st); else if (k === "d") return nudge(0, st);
     else if (k === "fine") PJ.fine = !PJ.fine; else if (k === "reset"){ if (!confirm("Reset the projector corners?")) return; localStorage.removeItem("pt_tc_projcal"); }
@@ -184,7 +213,7 @@ function pjDraw(){ const cv = document.getElementById("tcpc"); if (!cv) return; 
 function pjShotLines(x, m, poly, scale, lay, T){
   const S = window.ShotLab; if (!S) return;
   const L = toShotLab(lay); if (!L.cb || !L.balls.length) return;
-  const res = S.analyze(L, T); if (!res || !res.pk) return;
+  const res = S.analyze(L, T, { want: false }); if (!res || !res.pk) return;
   const pk = res.pk, good = res.ok, aimCol = good ? "#ffd54f" : "#ff6b6b", obCol = good ? "#81d4fa" : "#ff6b6b";
   x.lineJoin = "round"; x.lineCap = "round"; x.lineWidth = 3;
   const line = (a, b, col, dash) => { x.strokeStyle = col; x.setLineDash(dash || []); poly([a, b]); x.setLineDash([]); };
@@ -273,11 +302,18 @@ function shotTypeRow(lay){
   lay.rail = lay.rail || "auto";
   let h = `<div class="row"><select id="tctype" aria-label="Shot type">${[["cut","Shot: Cut"],["bank","Shot: Bank"],["kick","Shot: Kick"]].map(([v, l]) => `<option value="${v}" ${lay.shotType === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
   if (lay.shotType !== "cut") h += `<select id="tcrail" aria-label="Bank rail"><option value="auto" ${lay.rail === "auto" ? "selected" : ""}>Rail: Auto</option>${["T","B","L","R"].map((r) => `<option value="${r}" ${lay.rail === r ? "selected" : ""}>Rail: ${TC_RAILNAME[r]}</option>`).join("")}</select>`;
-  return h + `</div>`;
+  h += `</div>`;
+  const S = window.ShotLab;
+  const ghost = S && S.showGhost ? S.showGhost() : true;
+  h += `<label class="tog big"><input type="checkbox" id="tcghost" ${ghost ? "checked" : ""}> Show cue-ball aim marker</label>`;
+  if (!ghost && S && S.strokeHTML) h += S.strokeHTML();
+  return h;
 }
 function wireShotType(lay, redraw){
   const t = $("#tctype"); if (t) t.onchange = (e) => { lay.shotType = e.target.value; redraw(); };
   const r = $("#tcrail"); if (r) r.onchange = (e) => { lay.rail = e.target.value; redraw(); };
+  const g = $("#tcghost"); if (g) g.onchange = (e) => { if (window.ShotLab) window.ShotLab.setShowGhost(e.target.checked); redraw(); };
+  if (window.ShotLab && window.ShotLab.wireStroke) window.ShotLab.wireStroke(redraw);
 }
 function rLayout(){ const s = curSetup(); let h = `<div class="callout"><b>Step 2: capture the layout.</b> With the balls set and nobody over the table, grab a frame. Balls are found automatically; drag any that are off, tap one to change its number or delete it.</div>`;
   h += srcRow() + `<div class="row"><button class="btn" id="tcdet">${C.lay ? "Re-detect from camera" : "Grab frame and find balls"}</button>${C.lay ? `<label class="tog" style="flex:0 0 auto"><input type="checkbox" id="tcund" ${C.showUnder !== false ? "checked" : ""}> Photo under</label>` : ""}</div>`;
@@ -368,6 +404,6 @@ function rHelp(){ body(`<details open><summary>How to set up Table Capture</summ
 document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#tabs [data-v]")){ stop(); if (PJ.on) closeProjector(); } }, true);
 root.TableCapture = {
   render(_$, _esc, st, save){ $ = _$; esc = _esc; ctx = { st, save }; render(); },
-  stop, project: openProjector, projectShotLab: (Lay) => openProjector(fromShotLab(Lay)), close: closeProjector, toShotLab, fromShotLab
+  stop, project: openProjector, projectShotLab: (Lay) => openProjector(fromShotLab(Lay)), close: closeProjector, toShotLab, fromShotLab, openLayout: (lay) => { C.lay = lay; C.sub = "layout"; C.sel = -1; C.under = ""; }
 };
 })(typeof window !== "undefined" ? window : globalThis);

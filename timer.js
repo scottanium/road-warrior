@@ -8,7 +8,7 @@
   let S = ld(K, { status: "idle" }), SET = ld(KS, DS);
   const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} };
   const saveSet = () => { try { localStorage.setItem(KS, JSON.stringify(SET)); } catch (e) {} };
-  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const esc = window.RW.esc; // shared helper (shared/util.js)
   const defs = {};
   // stale sessions (older than 8 h) are cleared on load
   if (S.status !== "idle" && S.touched && Date.now() - S.touched > 8 * 3600e3) S = { status: "idle" };

@@ -175,6 +175,16 @@ body.labmode main{display:flex;flex-direction:column}
 body.labmode #tblwrap{order:-1;margin-bottom:6px}
 body.labmode #labsvg{max-height:calc(100vh - 150px);width:auto!important;max-width:100%;margin:0 auto}
 }
+/* Portrait phones: table first, with the ball picker docked just under it so both fit on the first screen. */
+@media (max-width: 700px){
+body.labmode main{display:flex;flex-direction:column}
+body.labmode:not(.labfs-on) main>#tblwrap{order:-1;display:flex;flex-direction:column;margin-bottom:6px;height:calc(100dvh - var(--safe-t, 0px) - var(--safe-b, 0px) - 14.75rem);max-height:calc(100dvh - var(--safe-t, 0px) - var(--safe-b, 0px) - 14.75rem)}
+body.labmode:not(.labfs-on) #tblwrap .labwrap{flex:1 1 auto;min-height:0;align-items:stretch}
+body.labmode:not(.labfs-on) #tblwrap .labtbl{flex:0 0 84%;max-width:84%;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+body.labmode:not(.labfs-on) #tblwrap #labsvg{max-height:100%;max-width:100%;width:auto!important;height:auto;margin:0 auto}
+body.labmode:not(.labfs-on) #tblwrap .labpick{flex:0 0 auto;margin:6px 0 0;position:relative;z-index:2}
+}
+
 .tog{display:block;margin-top:8px}.rcrow{border-top:1px solid var(--line);padding:6px 0}.rcn{font-weight:600;font-size:13px}.rcs{font-size:12px}.gotcha li{margin:6px 0}
 .lay{border:1px dashed var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}.lay .t{font-size:15px}.lay .how{font-size:14px;margin:4px 0 6px}
 .layimg{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}.layimg img{width:100%;height:auto;border-radius:10px;display:block;background:#fff}
@@ -210,6 +220,28 @@ body.labmode #labsvg{max-height:calc(100vh - 150px);width:auto!important;max-wid
 .labpick-h b{flex:1 1 auto;font-size:15px}
 .labpick-h .btn{flex:0 0 auto;min-width:0;padding:8px 10px}
 .labpick-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}
+/* Compact ball dock sits with the table (below it on phones, above it on desktop). */
+.labpick-dock{margin:8px 0 0;padding:8px}
+.labpick-dock .labpick-h{margin-bottom:6px;gap:4px}
+.labpick-dock .labpick-h b{font-size:13px}
+.labpick-dock .labpick-h .btn{min-height:36px;padding:0 10px;font-size:13px}
+.labpick-dock .labpick-help{margin:4px 0 0;font-size:12px}
+.labpick-togs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;align-items:center}
+.labpick-dock .labpick-tog{flex:0 1 auto;min-height:36px;padding:0 12px;font-size:13px;font-weight:600}
+.labpick-dock .labpick-tog[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+@media (min-width: 701px){
+body.labmode:not(.labfs-on) #tblwrap{display:flex;flex-direction:column-reverse}
+body.labmode:not(.labfs-on) #tblwrap .labpick-dock{margin:0 0 8px}
+}
+@media (max-width: 700px){
+.labpick-dock .labpick-h{flex-wrap:nowrap;gap:4px}
+.labpick-dock .labpick-h .btn{min-height:32px;padding:0 8px;font-size:12px}
+.labpick-dock .labpick-help{display:none}
+.labpick-dock .labpick-togs{margin:0 0 5px;flex-wrap:nowrap;gap:5px}
+.labpick-dock .labpick-tog{flex:1 1 auto;min-height:32px;padding:0 8px;font-size:12px}
+.labpick-dock .labpick-row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;justify-items:center}
+.labpick-dock .labball{width:100%;max-width:44px;height:auto;aspect-ratio:1;flex:none;min-width:0;min-height:36px;font-size:13px}
+}
 #tcproj{position:fixed;inset:0;z-index:3000;background:#000;touch-action:none;overscroll-behavior:none}
 #tcpc{position:absolute;inset:0;width:100%;height:100%;display:block}
 #tcpbar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);max-width:96vw;background:rgba(24,24,24,.88);border:1px solid #444;border-radius:12px;padding:6px;color:#fff;z-index:2}
@@ -232,11 +264,21 @@ body.labfs-on main>:not(#tblwrap){display:none!important}
 .labfs-sub .btn{flex:0 0 auto;min-width:0;min-height:36px;padding:6px 10px}
 .labfs-status{padding:0 10px 6px;color:var(--accent);font-weight:600}
 .labfs-stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 8px}
+.labstroke{margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.labfs-stroke{margin:0 10px 6px;padding:6px 0 2px}
+.labstroke-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.labstroke-row>.meta{flex:0 0 4.2em;min-width:0;font-weight:600}
+.labstroke-row .btn{flex:1 1 auto;min-width:0;min-height:40px;padding:8px 10px}
+.labstroke-row .btn.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.labstroke-sl{display:flex;align-items:center;gap:10px;margin:6px 0 2px}
+.labstroke-sl input[type=range]{flex:1;min-height:28px;accent-color:var(--accent)}
+.labstroke-sl span{flex:0 0 auto;min-width:4.8em;font-variant-numeric:tabular-nums;color:var(--sub);font-size:13px}
 body.labfs-on .labfs-stage .labwrap{width:100%;height:100%;max-height:100%;align-items:center;justify-content:center;gap:0}
 body.labfs-on .labfs-stage .labtbl{flex:1 1 auto;max-width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 body.labfs-on .labfs-stage #labsvg{width:auto!important;height:auto!important;max-width:100%;max-height:100%;margin:0 auto}
-body.labfs-on #tblwrap.labfs-overlay>.labshot-msg,body.labfs-on #tblwrap.labfs-overlay>.callout{margin:6px 10px;flex:0 0 auto}
-body.labfs-on #tblwrap.labfs-overlay>.labpick{margin:0;border-radius:12px 12px 0 0;flex:0 1 auto;max-height:50%;min-height:0;overflow:auto;padding-bottom:12px}
+body.labfs-on #tblwrap.labfs-overlay>.labshot-msg,body.labfs-on #tblwrap.labfs-overlay>.callout,body.labfs-on #tblwrap.labfs-overlay>.card{margin:6px 10px;flex:0 1 auto;max-height:22%;min-height:0;overflow:auto}
+body.labfs-on #tblwrap.labfs-overlay>.labpick{margin:0;border-radius:12px 12px 0 0;flex:0 0 auto;max-height:none;min-height:0;overflow:visible;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+body.labfs-on #tblwrap.labfs-overlay>.labpick .labpick-help{display:none}
 
 .credline{font-size:12px;color:var(--sub);text-align:center;margin:18px 0 8px;line-height:1.45}
 .credline a,.credits-intro a,.credit-req{color:var(--accent)}
@@ -268,12 +310,44 @@ body.tcproj-on #pttour,body.tcproj-on #pttour-welcome,body.labfs-on #pttour,body
 #ptday .ptday-card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 32px);max-width:420px;max-height:calc(100dvh - 24px);overflow:auto;-webkit-overflow-scrolling:touch;background:var(--card);color:var(--text);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:14px;padding:16px 14px 14px;box-shadow:0 10px 28px rgba(0,0,0,.45);font-size:15px;line-height:1.4}
 #ptday .ptday-card h2{font-size:18px;margin:0 0 8px}
 #ptday .ptday-card p{margin:0 0 10px}
-#ptday .ptday-acts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+#ptday .ptday-acts{display:flex;flex-direction:column;gap:8px;margin-top:8px;position:sticky;bottom:0;background:var(--card);padding:10px 0 2px;box-shadow:0 -10px 14px var(--card)}
 #ptday .ptday-acts .btn{width:100%}
 #ptday .ptday-quiet{background:transparent;border:0;color:var(--sub);font:inherit;font-size:13px;text-decoration:underline;padding:8px;min-height:40px;cursor:pointer}
 body.tcproj-on #ptday,body.labfs-on #ptday{display:none!important}
 :fullscreen #ptday,:-webkit-full-screen #ptday{display:none!important}
 .card.test-focus{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 40%,transparent)}
+.tally{margin:10px 0 4px}
+.tally-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 8px}
+@media (max-width:700px){.tally{scroll-margin-top:calc(var(--tests-head-h, 0px) + 8px)}.tally-btns{position:sticky;top:var(--tests-head-h, 0px);z-index:4;background:var(--bg);padding:8px 0 6px;margin:0;box-shadow:0 8px 12px var(--bg)}}
+.tally-btns button{min-height:76px;border-radius:14px;font-size:22px;font-weight:800;letter-spacing:.06em;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.tally-make{background:var(--accent);color:var(--on-accent);border:0}
+.tally-miss{background:transparent;border:2px solid var(--bad);color:var(--bad)}
+.tally-make:active{filter:brightness(1.08)}
+.tally-miss:active{background:color-mix(in srgb,var(--bad) 16%,transparent)}
+.tally-btns button:disabled{opacity:.4}
+.tally-stat{font-size:16px;font-weight:700;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.tally-sub{margin-top:0}
+.tally-hist{font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;font-size:16px;line-height:1.45;word-break:break-word;color:var(--text);min-height:1.3em;margin:4px 0}
+.tally-acts{margin-top:8px}
+.tally-acts .btn{flex:1;min-width:0}
+.tally-acts .btn:disabled{opacity:.4}
+.tally-done{border:1px solid var(--accent);background:var(--accent-soft);border-radius:12px;padding:12px;margin:10px 0 4px}
+.tally-manual{margin:8px 0 0}
+.tally-manual>summary{padding:10px 12px;font-weight:600;font-size:14px;color:var(--sub)}
+.prog-tools{align-items:center}
+.prog-tools select{flex:1 1 160px}
+.prog-mode{margin:0}
+.prog-stats{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.prog-stats span{background:var(--accent-soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+.prog-chart{margin:8px 0 4px}
+.prog-svg{width:100%;height:auto;display:block}
+.prog-list{margin:4px 0 0;padding:0 0 0 1.1em;color:var(--text)}
+.prog-list li{margin:3px 0;color:var(--sub)}
+.bk-list{margin:6px 0 0;padding:0 0 0 1.15em}
+.bk-sum{margin:8px 0}
+.tally-on .tally-stat{color:var(--accent)}
+@media (min-width:700px){.tally-btns button{min-height:64px;font-size:20px}}
+
 .rating-card label{display:block;margin:8px 0 4px}
 #ptday .rating-card{margin:8px 0}
 </style>
@@ -335,28 +409,39 @@ apply(load());
   <button data-v="tour"><span class="i">🏆</span>Events</button>
   <button data-v="more"><span class="i">☰</span>More</button>
 </nav>
+<script src="shared/util.js"></script>
 <script src="legal.js"></script>
 <script src="install.js"></script>
 <script src="update.js"></script>
+<script src="data/labels.js"></script>
+<script src="data/library.js"></script>
+<script src="data/plan-days.js"></script>
 <script src="data.js"></script>
-<script src="extra.js"></script>
-<script src="videos.js"></script>
-<script src="rightcut.js"></script>
+<script src="data/weekly-plan.js"></script>
+<script src="data/rightcut.js"></script>
 <script src="geometry.js"></script>
 <script src="shotlab.js"></script>
+<script src="data/adaptive.js"></script>
 <script src="adaptive.js"></script>
+<script src="testcounter.js"></script>
+<script src="progress.js"></script>
+<script src="backup.js"></script>
 <script src="timer.js"></script>
-<script src="tourdata.js"></script>
+<script src="data/tourdata.js"></script>
+<script src="data/gas-prices.js"></script>
 <script src="tripcost.js"></script>
 <script src="profit.js"></script>
 <script src="history.js"></script>
 <script src="money.js"></script>
+<script src="data/config.js"></script>
 <script src="tournaments.js"></script>
-<script src="rulesets.js"></script>
+<script src="data/rulesets.js"></script>
 <script src="rulescmp.js"></script>
+<script src="data/layouts.js"></script>
 <script src="layouts.js"></script>
 <script src="tablecapture.js"></script>
 <script src="theme.js"></script>
+<script src="data/credits.js"></script>
 <script src="credits.js"></script>
 <script src="tour.js"></script>
 <script src="dayprompt.js"></script>

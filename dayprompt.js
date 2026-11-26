@@ -3,7 +3,7 @@
 (function () {
   const KEY = "pt_dayprompt";
   const $ = (s, r) => (r || document).querySelector(s);
-  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  const esc = window.RW.esc; // shared helper (shared/util.js)
   const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const ld = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null") || {}; } catch (e) { return {}; } };
   const sv = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} };

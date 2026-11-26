@@ -1,11 +1,9 @@
 // Trip cost estimate for the Tournaments tab. VERY APPROXIMATE. Everything runs on the phone; inputs are saved in localStorage.
 (function(){
-const Lg = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
-const Sg = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const Lg = window.RW.Lg; // shared helper (shared/util.js)
+const Sg = window.RW.Sg;
 // Gas price snapshot: U.S. EIA "Gasoline and Diesel Fuel Update", regular gasoline retail price, week of 2026-11-02 (released 2026-11-03).
-const GAS = { src: "https://www.eia.gov/petroleum/gasdiesel/", srcName: "U.S. EIA Gasoline and Diesel Fuel Update", week: "2026-11-02", released: "2026-11-03",
-  padd: { "1A": ["New England (PADD 1A)", 4.145], "1B": ["Central Atlantic (PADD 1B)", 4.232], "1C": ["Lower Atlantic (PADD 1C)", 3.695], "2": ["Midwest (PADD 2)", 4.102], "3": ["Gulf Coast (PADD 3)", 3.636], "4": ["Rocky Mountain (PADD 4)", 4.213], "5": ["West Coast less California", 4.771] },
-  state: { CA: 5.748, CO: 4.068, FL: 3.791, MA: 4.104, MN: 4.017, NY: 4.217, OH: 4.090, TX: 3.578, WA: 5.095 }, us: 4.153 };
+const GAS = window.GasData; // numbers live in data/gas-prices.js
 const PADD = {}; Object.entries({ "1A": "CT ME MA NH RI VT", "1B": "DE DC MD NJ NY PA", "1C": "FL GA NC SC VA WV", "2": "IL IN IA KS KY MI MN MO NE ND SD OH OK TN WI", "3": "AL AR LA MS NM TX", "4": "CO ID MT UT WY", "5": "AK AZ CA HI NV OR WA" }).forEach(([p, s]) => s.split(" ").forEach((x) => PADD[x] = p));
 function gasFor(stc){ stc = (stc || "").toUpperCase();
   if (GAS.state[stc]) return { p: GAS.state[stc], label: stc + " state average" };

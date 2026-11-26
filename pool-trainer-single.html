@@ -174,6 +174,16 @@ body.labmode main{display:flex;flex-direction:column}
 body.labmode #tblwrap{order:-1;margin-bottom:6px}
 body.labmode #labsvg{max-height:calc(100vh - 150px);width:auto!important;max-width:100%;margin:0 auto}
 }
+/* Portrait phones: table first, with the ball picker docked just under it so both fit on the first screen. */
+@media (max-width: 700px){
+body.labmode main{display:flex;flex-direction:column}
+body.labmode:not(.labfs-on) main>#tblwrap{order:-1;display:flex;flex-direction:column;margin-bottom:6px;height:calc(100dvh - var(--safe-t, 0px) - var(--safe-b, 0px) - 14.75rem);max-height:calc(100dvh - var(--safe-t, 0px) - var(--safe-b, 0px) - 14.75rem)}
+body.labmode:not(.labfs-on) #tblwrap .labwrap{flex:1 1 auto;min-height:0;align-items:stretch}
+body.labmode:not(.labfs-on) #tblwrap .labtbl{flex:0 0 84%;max-width:84%;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+body.labmode:not(.labfs-on) #tblwrap #labsvg{max-height:100%;max-width:100%;width:auto!important;height:auto;margin:0 auto}
+body.labmode:not(.labfs-on) #tblwrap .labpick{flex:0 0 auto;margin:6px 0 0;position:relative;z-index:2}
+}
+
 .tog{display:block;margin-top:8px}.rcrow{border-top:1px solid var(--line);padding:6px 0}.rcn{font-weight:600;font-size:13px}.rcs{font-size:12px}.gotcha li{margin:6px 0}
 .lay{border:1px dashed var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}.lay .t{font-size:15px}.lay .how{font-size:14px;margin:4px 0 6px}
 .layimg{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}.layimg img{width:100%;height:auto;border-radius:10px;display:block;background:#fff}
@@ -209,6 +219,28 @@ body.labmode #labsvg{max-height:calc(100vh - 150px);width:auto!important;max-wid
 .labpick-h b{flex:1 1 auto;font-size:15px}
 .labpick-h .btn{flex:0 0 auto;min-width:0;padding:8px 10px}
 .labpick-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}
+/* Compact ball dock sits with the table (below it on phones, above it on desktop). */
+.labpick-dock{margin:8px 0 0;padding:8px}
+.labpick-dock .labpick-h{margin-bottom:6px;gap:4px}
+.labpick-dock .labpick-h b{font-size:13px}
+.labpick-dock .labpick-h .btn{min-height:36px;padding:0 10px;font-size:13px}
+.labpick-dock .labpick-help{margin:4px 0 0;font-size:12px}
+.labpick-togs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px;align-items:center}
+.labpick-dock .labpick-tog{flex:0 1 auto;min-height:36px;padding:0 12px;font-size:13px;font-weight:600}
+.labpick-dock .labpick-tog[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+@media (min-width: 701px){
+body.labmode:not(.labfs-on) #tblwrap{display:flex;flex-direction:column-reverse}
+body.labmode:not(.labfs-on) #tblwrap .labpick-dock{margin:0 0 8px}
+}
+@media (max-width: 700px){
+.labpick-dock .labpick-h{flex-wrap:nowrap;gap:4px}
+.labpick-dock .labpick-h .btn{min-height:32px;padding:0 8px;font-size:12px}
+.labpick-dock .labpick-help{display:none}
+.labpick-dock .labpick-togs{margin:0 0 5px;flex-wrap:nowrap;gap:5px}
+.labpick-dock .labpick-tog{flex:1 1 auto;min-height:32px;padding:0 8px;font-size:12px}
+.labpick-dock .labpick-row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;justify-items:center}
+.labpick-dock .labball{width:100%;max-width:44px;height:auto;aspect-ratio:1;flex:none;min-width:0;min-height:36px;font-size:13px}
+}
 #tcproj{position:fixed;inset:0;z-index:3000;background:#000;touch-action:none;overscroll-behavior:none}
 #tcpc{position:absolute;inset:0;width:100%;height:100%;display:block}
 #tcpbar{position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);max-width:96vw;background:rgba(24,24,24,.88);border:1px solid #444;border-radius:12px;padding:6px;color:#fff;z-index:2}
@@ -231,11 +263,21 @@ body.labfs-on main>:not(#tblwrap){display:none!important}
 .labfs-sub .btn{flex:0 0 auto;min-width:0;min-height:36px;padding:6px 10px}
 .labfs-status{padding:0 10px 6px;color:var(--accent);font-weight:600}
 .labfs-stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 8px}
+.labstroke{margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.labfs-stroke{margin:0 10px 6px;padding:6px 0 2px}
+.labstroke-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+.labstroke-row>.meta{flex:0 0 4.2em;min-width:0;font-weight:600}
+.labstroke-row .btn{flex:1 1 auto;min-width:0;min-height:40px;padding:8px 10px}
+.labstroke-row .btn.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.labstroke-sl{display:flex;align-items:center;gap:10px;margin:6px 0 2px}
+.labstroke-sl input[type=range]{flex:1;min-height:28px;accent-color:var(--accent)}
+.labstroke-sl span{flex:0 0 auto;min-width:4.8em;font-variant-numeric:tabular-nums;color:var(--sub);font-size:13px}
 body.labfs-on .labfs-stage .labwrap{width:100%;height:100%;max-height:100%;align-items:center;justify-content:center;gap:0}
 body.labfs-on .labfs-stage .labtbl{flex:1 1 auto;max-width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 body.labfs-on .labfs-stage #labsvg{width:auto!important;height:auto!important;max-width:100%;max-height:100%;margin:0 auto}
-body.labfs-on #tblwrap.labfs-overlay>.labshot-msg,body.labfs-on #tblwrap.labfs-overlay>.callout{margin:6px 10px;flex:0 0 auto}
-body.labfs-on #tblwrap.labfs-overlay>.labpick{margin:0;border-radius:12px 12px 0 0;flex:0 1 auto;max-height:50%;min-height:0;overflow:auto;padding-bottom:12px}
+body.labfs-on #tblwrap.labfs-overlay>.labshot-msg,body.labfs-on #tblwrap.labfs-overlay>.callout,body.labfs-on #tblwrap.labfs-overlay>.card{margin:6px 10px;flex:0 1 auto;max-height:22%;min-height:0;overflow:auto}
+body.labfs-on #tblwrap.labfs-overlay>.labpick{margin:0;border-radius:12px 12px 0 0;flex:0 0 auto;max-height:none;min-height:0;overflow:visible;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+body.labfs-on #tblwrap.labfs-overlay>.labpick .labpick-help{display:none}
 
 .credline{font-size:12px;color:var(--sub);text-align:center;margin:18px 0 8px;line-height:1.45}
 .credline a,.credits-intro a,.credit-req{color:var(--accent)}
@@ -267,12 +309,44 @@ body.tcproj-on #pttour,body.tcproj-on #pttour-welcome,body.labfs-on #pttour,body
 #ptday .ptday-card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100% - 32px);max-width:420px;max-height:calc(100dvh - 24px);overflow:auto;-webkit-overflow-scrolling:touch;background:var(--card);color:var(--text);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:14px;padding:16px 14px 14px;box-shadow:0 10px 28px rgba(0,0,0,.45);font-size:15px;line-height:1.4}
 #ptday .ptday-card h2{font-size:18px;margin:0 0 8px}
 #ptday .ptday-card p{margin:0 0 10px}
-#ptday .ptday-acts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+#ptday .ptday-acts{display:flex;flex-direction:column;gap:8px;margin-top:8px;position:sticky;bottom:0;background:var(--card);padding:10px 0 2px;box-shadow:0 -10px 14px var(--card)}
 #ptday .ptday-acts .btn{width:100%}
 #ptday .ptday-quiet{background:transparent;border:0;color:var(--sub);font:inherit;font-size:13px;text-decoration:underline;padding:8px;min-height:40px;cursor:pointer}
 body.tcproj-on #ptday,body.labfs-on #ptday{display:none!important}
 :fullscreen #ptday,:-webkit-full-screen #ptday{display:none!important}
 .card.test-focus{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 40%,transparent)}
+.tally{margin:10px 0 4px}
+.tally-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 8px}
+@media (max-width:700px){.tally{scroll-margin-top:calc(var(--tests-head-h, 0px) + 8px)}.tally-btns{position:sticky;top:var(--tests-head-h, 0px);z-index:4;background:var(--bg);padding:8px 0 6px;margin:0;box-shadow:0 8px 12px var(--bg)}}
+.tally-btns button{min-height:76px;border-radius:14px;font-size:22px;font-weight:800;letter-spacing:.06em;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.tally-make{background:var(--accent);color:var(--on-accent);border:0}
+.tally-miss{background:transparent;border:2px solid var(--bad);color:var(--bad)}
+.tally-make:active{filter:brightness(1.08)}
+.tally-miss:active{background:color-mix(in srgb,var(--bad) 16%,transparent)}
+.tally-btns button:disabled{opacity:.4}
+.tally-stat{font-size:16px;font-weight:700;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.tally-sub{margin-top:0}
+.tally-hist{font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;font-size:16px;line-height:1.45;word-break:break-word;color:var(--text);min-height:1.3em;margin:4px 0}
+.tally-acts{margin-top:8px}
+.tally-acts .btn{flex:1;min-width:0}
+.tally-acts .btn:disabled{opacity:.4}
+.tally-done{border:1px solid var(--accent);background:var(--accent-soft);border-radius:12px;padding:12px;margin:10px 0 4px}
+.tally-manual{margin:8px 0 0}
+.tally-manual>summary{padding:10px 12px;font-weight:600;font-size:14px;color:var(--sub)}
+.prog-tools{align-items:center}
+.prog-tools select{flex:1 1 160px}
+.prog-mode{margin:0}
+.prog-stats{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.prog-stats span{background:var(--accent-soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+.prog-chart{margin:8px 0 4px}
+.prog-svg{width:100%;height:auto;display:block}
+.prog-list{margin:4px 0 0;padding:0 0 0 1.1em;color:var(--text)}
+.prog-list li{margin:3px 0;color:var(--sub)}
+.bk-list{margin:6px 0 0;padding:0 0 0 1.15em}
+.bk-sum{margin:8px 0}
+.tally-on .tally-stat{color:var(--accent)}
+@media (min-width:700px){.tally-btns button{min-height:64px;font-size:20px}}
+
 .rating-card label{display:block;margin:8px 0 4px}
 #ptday .rating-card{margin:8px 0}
 </style>
@@ -334,6 +408,22 @@ apply(load());
   <button data-v="tour"><span class="i">🏆</span>Events</button>
   <button data-v="more"><span class="i">☰</span>More</button>
 </nav>
+<script>
+// SHARED HELPERS (code). Loaded first; other files pick what they need from window.RW instead of each keeping its own copy.
+//   Lg(key, default)  read JSON from localStorage (returns default if missing/broken)
+//   Sg(key, value)    write JSON to localStorage, ignoring errors (private mode, quota)
+//   SgStrict(k, v)    same write but lets errors through (used where the caller handles them)
+//   esc(s)            escape text for HTML (null/undefined -> "")
+// Do not rename storage keys here or anywhere: saved data on phones depends on them.
+window.RW = (function () {
+  const Lg = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+  const Sg = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const SgStrict = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  return { Lg, Sg, SgStrict, esc };
+})();
+
+</script>
 <script>
 // Legal gate: first-launch notice (exact text from NOTICE-shown-to-users.txt) and the MIT license (LICENSE.txt).
 (function(){
@@ -490,9 +580,8 @@ if (!agreed()) gate();
 
 </script>
 <script>
-const DD = "https://drdavepoolinfo.com";
-const url = (s) => (s.startsWith("http") ? s : s.startsWith("/") ? DD + s : "https://www.youtube.com/watch?v=" + s);
-
+// Library labels: categories, drill types, levels, platforms and the game list (the Library filters and the Instructors tab use these).
+// CONTENT FILE (data only, no logic). Edit the entries below; the app code lives in the matching .js file.
 const CAT = { fs: "Fundamentals / Stance & Bridge", st: "Stroke", ai: "Aiming", cb: "Cue Ball Control / Position", sp: "Speed Control", en: "English / Spin", bk: "Banks & Kicks", sa: "Safeties", br: "Break", pp: "Pattern Play / Run-outs", jm: "Jump / Masse", mg: "Mental Game / Pre-shot Routine", ps: "Practice Structure / Assessment", fg: "Fun Game" };
 const TYP = { D: "Drill", T: "Tip", L: "Lesson", P: "Best practice", G: "Game" };
 const LVL = { B: "Beginner", I: "Intermediate", E: "Expert", P: "Professional" };
@@ -500,8 +589,11 @@ const PLAT = { YT: "YouTube", W: "Website", PDF: "PDF handout", POD: "Podcast", 
 const GAMES = [
   { value: "fund", label: "Fundamentals (All Games)" }, { value: "8", label: "8-Ball" }, { value: "9", label: "9-Ball" }, { value: "10", label: "10-Ball" }, { value: "14", label: "Straight Pool / 14.1" }, { value: "1p", label: "One-Pocket" }, { value: "bank", label: "Bank Pool" }, { value: "snk", label: "Snooker" }, { value: "car", label: "Carom / 3-Cushion" }, { value: "fun", label: "Fun Drills & Games" }, { value: "reg", label: "Daily Training Regimen" }, { value: "ins", label: "Instructors" },
 ];
-const GL = Object.fromEntries(GAMES.map((g) => [g.value, g.label]));
 
+</script>
+<script>
+// Library content: DATA (the drill/lesson list), XD (cross-eye extras) and DIRECTORY (instructor and site directory).
+// CONTENT FILE (data only, no logic). Edit the entries below; the app code lives in the matching .js file.
 // [title, games, cat, type, level, instructor, platform, minutes, description, source]
 const DATA = [
   // Fundamentals
@@ -935,6 +1027,11 @@ const DIRECTORY = [
   ["AZBilliards forums", "Instruction Q&A, including eye-dominance threads", "Forum", "https://forums.azbilliards.com/"],
 ];
 
+
+</script>
+<script>
+// Daily training regimen: DAYS (Mon-Fri blocks with times and instructions).
+// CONTENT FILE (data only, no logic). Edit the entries below; the app code lives in the matching .js file.
 const DAYS = [
   { day: "Mon", theme: "Stroke and aiming", blocks: [
     ["0:00–0:15 Warm-up", "Back-friendly stretch (see notes), then 10 easy straight-ins. Cross-eye check: Dr. Dave VEPP vision-center drill, 5 straight-ins with the tip centered."],
@@ -997,8 +1094,20 @@ const DAYS = [
 ];
 
 
+
 </script>
 <script>
+// Library helpers (code only). The content tables live in data/labels.js, data/library.js and data/plan-days.js,
+// which index.html loads BEFORE this file.
+const DD = "https://drdavepoolinfo.com";
+const url = (s) => (s.startsWith("http") ? s : s.startsWith("/") ? DD + s : "https://www.youtube.com/watch?v=" + s);
+
+const GL = Object.fromEntries(GAMES.map((g) => [g.value, g.label]));
+
+</script>
+<script>
+// CONTENT FILE: the Mon-Fri weekly plan pack (weekly overview, benchmarks, extra log items, progression, back notes, the intro text, and the watch-example videos per step).
+// Edit text/video ids here; app.js and timer/dayprompt code read these. Videos: [label, source, startSeconds, kind].
 const WEEKLY = [
   ["Mon", "Mighty X, up-downs", "Right-cut fix (20 min) + aiming", "9-ball patterns", "3-ball drill (out of 20)"],
   ["Tue", "Right-cut stroke check (15 min) + stop-follow-draw", "Speed control", "8-ball patterns", "Wagon wheel (out of 20)"],
@@ -1033,8 +1142,6 @@ const BACK = [
 const LONGER = "On days you play longer, add blocks from Fun Drills & Games after the regimen, with a 10-minute break each hour. For example: Bowliards (30 min), Golf (30 min), full Equal Offense (60 min), 9-ball or one-pocket ghost (30–60 min), Killer with friends.";
 const REG_INTRO = "Built for a ~500 Fargo player whose results swing a lot from day to day. The goal is consistency: the same warm-up, the same routine, and logged scores every day. Every day includes a vision-center check for cross-dominance, and breaks are built in for your back.";
 
-</script>
-<script>
 // Watch-example videos per step. [label, source, startSeconds, kind]. kind: "read" = page/PDF, "none" = no video found, "rest" = rest break.
 const R = [["Rest break: no video needed", "", 0, "rest"]];
 const BACKV = ["Back stretches (Dr. Dave + PTs, lower back)", "fxTGIsYFiOo", 512];
@@ -1125,6 +1232,7 @@ const LONGERV = [["Bowliards", "52pEyFjgRGM"], ["Golf pool", "vCFV9I5DNvE"], ["E
 
 </script>
 <script>
+// CONTENT FILE: Right-Cut Fix text (intro, drill/check items, diagnostic checklist). The screens that show it are in app.js. Loaded before app.js.
 // Right-Cut Fix. RC: [title, level, instructor, platform, minutes, what to do / why it matters, source, startSec, crossEyeRelevant]
 const RC_INTRO = "You miss cuts to the right more than cuts to the left. Dr. Dave's advice is that if you tend to miss in one direction more than the other, recheck your vision center first. Then rule out the stroke (steering, elbow or shoulder off the line, unintended side spin) and finally the aim itself. Use the checklist to work out which one it is.";
 const RC = [
@@ -1259,6 +1367,38 @@ const COL = { 1: "#f5c518", 2: "#1e5bd8", 3: "#d32f2f", 4: "#6a1b9a", 5: "#ef6c0
 const ballCol = (n) => COL[n > 8 ? n - 8 : n] || "#9e9e9e";
 const TIPS = [["Max low (≈1.5 tips low)", -1.25], ["1 tip low", -0.9], ["1/2 tip low", -0.45], ["Center", 0], ["1/2 tip high", 0.45], ["1 tip high", 0.9], ["Max high (≈1.5 tips high)", 1.25]];
 const SPEEDS = [["Soft", 30], ["Medium", 55], ["Firm", 85], ["Power", 120]]; // in/s at the cue ball (rough)
+const TIPMODES = { follow: { kc: 1, k0: 1, label: "Follow" }, stun: { kc: 0, k0: 0, label: "Stun" }, draw: { kc: -0.85, k0: -0.9, label: "Draw" } };
+function strokeOf(){
+  const d = LS("pt_lab_stroke", null) || {};
+  const tip = (d.tip === "stun" || d.tip === "draw") ? d.tip : "follow";
+  let v0 = +d.v0; if (!(v0 >= 15 && v0 <= 150)) v0 = 55;
+  const side = (d.side === -1 || d.side === 1) ? d.side : 0;
+  const tm = TIPMODES[tip];
+  return { tip, v0, side, kc: tm.kc, k0: tm.k0, label: tm.label };
+}
+function setStroke(p){
+  const cur = strokeOf();
+  if (p){
+    if (p.tip === "follow" || p.tip === "stun" || p.tip === "draw") cur.tip = p.tip;
+    if (p.v0 != null && isFinite(+p.v0)) cur.v0 = Math.max(15, Math.min(150, +p.v0));
+    if (p.side === -1 || p.side === 0 || p.side === 1) cur.side = p.side;
+  }
+  SS("pt_lab_stroke", { tip: cur.tip, v0: cur.v0, side: cur.side });
+  return strokeOf();
+}
+function speedName(v){
+  if (Math.abs(v - 30) <= 8) return "Soft";
+  if (Math.abs(v - 55) <= 8) return "Medium";
+  if (Math.abs(v - 85) <= 8) return "Firm";
+  if (v >= 110) return "Power";
+  return v + " in/s";
+}
+function strokeLabel(st){
+  st = st || strokeOf();
+  const tip = st.tip === "stun" ? "stun (90° tangent)" : st.tip === "draw" ? "draw" : "follow";
+  const en = st.side < 0 ? " · left english" : st.side > 0 ? " · right english" : "";
+  return tip + ", " + speedName(st.v0).toLowerCase() + " " + Math.round(st.v0) + " in/s" + en;
+}
 const MU_S = 0.2, MU_R = 0.012, G = 386, E_RAIL = 0.75; // sliding / rolling friction, gravity in/s^2, rail restitution (rough)
 const PKNAME = { TL: "top-left corner", TS: "top side", TR: "top-right corner", BL: "bottom-left corner", BS: "bottom side", BR: "bottom-right corner" };
 const PKIDS = ["TL", "TS", "TR", "BL", "BS", "BR"];
@@ -1267,6 +1407,29 @@ const RAILNAME = { T: "top long rail", B: "bottom long rail", L: "left short rai
 const SHOTTYPES = [["cut", "Cut"], ["bank", "Bank"], ["kick", "Kick"]];
 const showGhost = () => LS("pt_lab_showGhost", true) !== false;
 const setShowGhost = (v) => SS("pt_lab_showGhost", !!v);
+const wantTarget = () => LS("pt_lab_wantTarget", true) !== false;
+const setWantTarget = (v) => SS("pt_lab_wantTarget", !!v);
+const FRAC = { 0: "", 1: "⅛", 2: "¼", 3: "⅜", 4: "½", 5: "⅝", 6: "¾", 7: "⅞" };
+function tipsText(t){ const e = Math.round(Math.abs(t) * 8); const w = Math.floor(e / 8), f = FRAC[e % 8]; return (w ? String(w) : "") + f || "0"; }
+function tipLabel(k0, side){
+  const e = Math.round(Math.abs(k0) / 0.9 * 8);
+  let v = e === 0 ? "Center ball (stun)" : tipsText(k0 / 0.9) + " tip " + (k0 > 0 ? "high (follow)" : "low (draw)");
+  const se = Math.round(Math.abs(side) * 0.9 * 8);
+  const en = se === 0 ? "" : tipsText(side * 0.9) + " tip " + (side < 0 ? "left" : "right") + " english";
+  return { vert: v, english: en || "no english", full: v + (en ? " + " + en : "") };
+}
+function speedLabel(v0){
+  const nm = speedName(v0);
+  if (nm === "Soft" || nm === "Medium" || nm === "Firm" || nm === "Power") return { name: nm, text: nm + " (" + Math.round(v0) + " in/s ≈ " + (v0 * 0.0568).toFixed(1) + " mph)" };
+  return { name: "Custom", text: Math.round(v0) + " in/s ≈ " + (v0 * 0.0568).toFixed(1) + " mph" };
+}
+// Map a solver stroke onto v24's Follow / Stun / Draw + Left / None / Right + speed slider (no second set of controls).
+function tipModeOf(k0){ return k0 <= -0.45 ? "draw" : k0 >= 0.45 ? "follow" : "stun"; }
+function strokeFromCand(c){
+  if (!c) return strokeOf();
+  const side = c.side <= -0.25 ? -1 : c.side >= 0.25 ? 1 : 0;
+  return setStroke({ tip: tipModeOf(c.k0), v0: c.v0, side });
+}
 const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const SS = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const cssVar = (n, fb) => { try { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || fb; } catch (e) { return fb; } };
@@ -1283,20 +1446,32 @@ function approach(v0, k0, d){ let v = v0, w = k0 * v0, s = 0; const dt = 0.002;
   return { v: Math.max(v, 0), k: v > 0 ? w / v : 1, reached: s >= d }; }
 
 // Simulate CB after contact: velocity Va (vector) and spin vector (velocity-equivalent) Ws. Rails reflect. Returns path points.
-function simCB(start, Va, Ws, T, side){ let p = start.slice(), v = Va.slice(), w = Ws.slice(); const pts = [p.slice()]; const dt = 0.004; let rails = 0, t = 0;
-  const minX = R, maxX = T.L - R, minY = R, maxY = T.W - R;
-  while (t < 20){ const slip = v2.sub(v, w), sl = v2.len(slip);
-    if (sl > 0.4){ const u = v2.mul(slip, 1 / sl); v = v2.sub(v, v2.mul(u, MU_S * G * dt)); w = v2.add(w, v2.mul(u, 2.5 * MU_S * G * dt)); }
-    else { const sp = v2.len(v); if (sp < 0.6) break; const nv = Math.max(sp - MU_R * G * dt, 0); v = v2.mul(v, nv / sp); w = v.slice(); }
-    p = v2.add(p, v2.mul(v, dt)); t += dt;
+// v2 fix: one allocation-free physics core (same model and constants as before) so the target solver can run hundreds of shots quickly.
+const _pkCache = {};
+function pocketList(T){ const k = T.L + "x" + T.W; return _pkCache[k] || (_pkCache[k] = pockets(T).map(([id, c, kd]) => [c[0], c[1], (kd === "corner" ? MOUTH.corner : MOUTH.side) * 0.5, Math.pow((kd === "corner" ? MOUTH.corner : MOUTH.side) * 0.5, 2)])); }
+function segDist(px, py, ax, ay, bx, by){ const abx = bx - ax, aby = by - ay, d = abx * abx + aby * aby || 1; const t = Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / d)); return Math.hypot(px - (ax + abx * t), py - (ay + aby * t)); }
+function simCore(sx, sy, vx, vy, wx, wy, T, side, opt){
+  opt = opt || {}; const wantPts = !!opt.pts, others = opt.others || null; const pts = wantPts ? [[sx, sy]] : null; const pk = pocketList(T);
+  const dt = 0.004, minX = R, maxX = T.L - R, minY = R, maxY = T.W - R, aMu = MU_S * G * dt, aSp = 2.5 * MU_S * G * dt, aR = MU_R * G * dt;
+  let px = sx, py = sy, rails = 0, t = 0, npts = 1, lx = sx, ly = sy, kiss = null, scratch = false;
+  const mark = (x, y) => { if (wantPts) pts.push([x, y]); if (others && !kiss) for (let i = 0; i < others.length; i++){ const q = others[i]; if (segDist(q[0], q[1], lx, ly, x, y) < 2 * R - 0.05){ kiss = [q[0], q[1]]; break; } } lx = x; ly = y; npts++; };
+  while (t < 20){
+    const slx = vx - wx, sly = vy - wy, sl = Math.sqrt(slx * slx + sly * sly);
+    if (sl > 0.4){ const inv = 1 / sl, ux = slx * inv, uy = sly * inv; vx -= ux * aMu; vy -= uy * aMu; wx += ux * aSp; wy += uy * aSp; }
+    else { const sp = Math.sqrt(vx * vx + vy * vy); if (sp < 0.6) break; const nv = Math.max(sp - aR, 0), f = nv / sp; vx *= f; vy *= f; wx = vx; wy = vy; }
+    px += vx * dt; py += vy * dt; t += dt;
     let hit = false;
-    if (p[0] < minX || p[0] > maxX){ p[0] = p[0] < minX ? minX : maxX; v[0] = -v[0] * E_RAIL; w[0] = -w[0] * 0.5; hit = true; }
-    if (p[1] < minY || p[1] > maxY){ p[1] = p[1] < minY ? minY : maxY; v[1] = -v[1] * E_RAIL; w[1] = -w[1] * 0.5; hit = true; }
-    if (hit){ rails++; if (side){ const sp = v2.len(v); const along = v2.norm(Math.abs(v[0]) > Math.abs(v[1]) ? [v[0], 0] : [0, v[1]]); v = v2.add(v, v2.mul(along, side * 0.15 * sp)); side *= 0.4; } pts.push(p.slice()); }
-    if (pts.length < 400 && (t % 0.05) < dt) pts.push(p.slice());
-    if (pocketedAt(p, T)) { pts.push(p.slice()); return { pts, end: p, rails, scratch: true }; }
+    if (px < minX || px > maxX){ px = px < minX ? minX : maxX; vx = -vx * E_RAIL; wx = -wx * 0.5; hit = true; }
+    if (py < minY || py > maxY){ py = py < minY ? minY : maxY; vy = -vy * E_RAIL; wy = -wy * 0.5; hit = true; }
+    if (hit){ rails++;
+      if (side){ const sp = Math.sqrt(vx * vx + vy * vy); let ax, ay; if (Math.abs(vx) > Math.abs(vy)){ ax = vx / (Math.abs(vx) || 1); ay = 0; } else { ax = 0; ay = vy / (Math.abs(vy) || 1); } const k = side * 0.15 * sp; vx += ax * k; vy += ay * k; side *= 0.4; }
+      mark(px, py); }
+    if (npts < 400 && (t % 0.05) < dt) mark(px, py);
+    for (let i = 0; i < pk.length; i++){ const dx = px - pk[i][0], dy = py - pk[i][1]; if (dx * dx + dy * dy < pk[i][3]){ scratch = true; break; } }
+    if (scratch){ mark(px, py); return { pts, end: [px, py], rails, scratch: true, kiss }; }
   }
-  pts.push(p.slice()); return { pts, end: p, rails, scratch: false }; }
+  mark(px, py); return { pts, end: [px, py], rails, scratch: false, kiss }; }
+function simCB(start, Va, Ws, T, side, others){ return simCore(start[0], start[1], Va[0], Va[1], Ws[0], Ws[1], T, side || 0, { pts: true, others: others ? others.map((b) => [b.x, b.y]) : null }); }
 function pocketedAt(p, T){ return pockets(T).some(([id, c, k]) => v2.len(v2.sub(p, c)) < (k === "corner" ? MOUTH.corner * 0.5 : MOUTH.side * 0.5)); }
 
 // Cut-induced throw estimate (rough, after Dr. Dave TP A.14 trends): biggest near half-ball, slower = more, roll halves it
@@ -1412,7 +1587,7 @@ function optionsFor(type, O, C, others, T, railId, pocketId){
   }
   return { all, makeable, wanted };
 }
-function leaveVel(pk, v0, k0){
+function leaveVel(pk, v0, k0, kc){
   if (!pk || !pk.Gb) return null;
   let a;
   if (pk.type === "kick" && pk.dRail != null){
@@ -1423,20 +1598,82 @@ function leaveVel(pk, v0, k0){
     a = approach(v0, k0, pk.dCG);
   }
   if (!a.reached || a.v < 2) return null;
+  const k = (kc != null && isFinite(kc)) ? kc : a.k;
   const n = pk.u, t0 = v2.sub(pk.aim, v2.mul(n, v2.dot(pk.aim, n))); const tl0 = v2.len(t0); const tdir = tl0 > 1e-6 ? v2.mul(t0, 1 / tl0) : [0, 0];
   const cr = pk.cut * Math.PI / 180;
-  return { a, Va: v2.mul(tdir, a.v * Math.sin(cr)), Ws: v2.mul(pk.aim, a.k * a.v) };
+  return { a: { v: a.v, k: k, reached: a.reached }, Va: v2.mul(tdir, a.v * Math.sin(cr)), Ws: v2.mul(pk.aim, k * a.v) };
 }
-// Predicted CB landing for a rolling (default) or chosen tip/speed. Independent of the player's target ring.
+// Predicted CB landing for a rolling (default) or the v24 stroke (tip / speed / english, with optional contact-spin override). Independent of the target ring when the target is off.
 function predictCB(pk, T, opt){
-  opt = opt || {};
+  opt = opt || strokeOf();
   const k0 = opt.k0 != null ? opt.k0 : 1, v0 = opt.v0 != null ? opt.v0 : 55, side = opt.side || 0;
-  const lv = leaveVel(pk, v0, k0); if (!lv) return null;
-  return { r: simCB(pk.Gb, lv.Va, lv.Ws, T, side), k0, v0, side, kc: lv.a.k };
+  const kc = (opt.kc != null && isFinite(opt.kc)) ? opt.kc : null;
+  const lv = leaveVel(pk, v0, k0, kc); if (!lv) return null;
+  return { r: simCB(pk.Gb, lv.Va, lv.Ws, T, side, opt.others), k0, v0, side, kc: lv.a.k, tip: opt.tip || "" };
 }
 
-function analyze(L, T){ // L: layout {cb, balls, ob, pocket, target, shotType, rail}
-  const out = { ok: false, msg: "", cands: [], suggest: null, pred: null };
+// ---------- Target solver (v2) ----------
+// Searches tip height (1/8-tip steps), english (1/4 steps) and speed (1 in/s steps) with the app's own physics (leaveVel + simCB),
+// then refines the best starting points, so the cue ball finishes as near the target as the model allows.
+const K_STEP = 0.9 / 8, K_N = 11, V_LO = 15, V_HI = 120, S_STEP = 0.25, TIP_LIM = 1.28, RING_R = 2.2, SEEDS = 10;
+const tipOK = (kn, sn) => Math.hypot(kn * K_STEP, 0.9 * sn * S_STEP) <= TIP_LIM + 1e-9;
+const famOf = (kn) => kn <= -2 ? "draw" : kn >= 2 ? "follow" : "stun";
+function solveTarget(pk, O, others, tgt, T, budgetMs){
+  const t0 = Date.now(), oxy = others.map((b) => [b.x, b.y]), cache = new Map(), cr = pk.cut * Math.PI / 180;
+  const run = (kn, v0, sn, wantPts) => {
+    const k0 = kn * K_STEP, side = sn * S_STEP, lv = leaveVel(pk, v0, k0); if (!lv) return null;
+    const a = lv.a, vOB = a.v * Math.cos(cr) * (5 / 7), dOB = vOB * vOB / (2 * MU_R * G), th = throwDeg(pk.cut, a.v, a.k), miss = pk.dOP * Math.tan(th * Math.PI / 180);
+    const r = simCore(pk.Gb[0], pk.Gb[1], lv.Va[0], lv.Va[1], lv.Ws[0], lv.Ws[1], T, side, { pts: !!wantPts, others: oxy });
+    let kiss = r.kiss; if (v2.len(v2.sub(r.end, O)) < 2 * R && pk.cut < 3 && k0 > 0) kiss = O;
+    const dist = v2.len(v2.sub(r.end, tgt)), obShort = dOB < pk.dOP;
+    const score = dist + (r.scratch ? 500 : 0) + (obShort ? 500 : 0) + (kiss ? 120 : 0) + Math.abs(sn) * 0.1 + r.rails * 0.25;
+    return { kn, sn, k0, v0, side, r, kiss, dist, score, th, miss, obShort, kc: a.k, fam: famOf(kn) };
+  };
+  const ev = (kn, v0, sn) => {
+    v0 = Math.round(v0);
+    if (kn < -K_N || kn > K_N || sn < -4 || sn > 4 || v0 < V_LO || v0 > V_HI || !tipOK(kn, sn)) return null;
+    const key = kn + "," + v0 + "," + sn; if (cache.has(key)) return cache.get(key);
+    const e = run(kn, v0, sn, false); cache.set(key, e); return e;
+  };
+  const coarse = [];
+  for (const kn of [-11, -9, -7, -5, -3, -1, 0, 1, 3, 5, 7, 9, 11]) for (const v of [15, 22, 30, 38, 47, 56, 66, 76, 86, 96, 106, 120]) for (const sn of [0, -4, -2, 2, 4]){ const e = ev(kn, v, sn); if (e) coarse.push(e); }
+  for (const kn of [-11, -8, -4, 0, 4, 8, 11]) for (const v of [30, 55, 85, 120]) for (const sn of [0, -4, 4]){ const e = ev(kn, v, sn); if (e) coarse.push(e); } // the old preset grid is always included
+  coarse.sort((a, b) => a.score - b.score);
+  const seeds = [];
+  for (const e of coarse){ if (seeds.length >= SEEDS) break; if (seeds.some((q) => v2.len(v2.sub(q.r.end, e.r.end)) < 2.5 || (Math.abs(q.kn - e.kn) <= 2 && Math.abs(q.v0 - e.v0) <= 12 && Math.abs(q.sn - e.sn) <= 2))) continue; seeds.push(e); }
+  const moves = (dk, dv, ds) => [[dk, 0, 0], [-dk, 0, 0], [0, dv, 0], [0, -dv, 0], [dk, dv, 0], [dk, -dv, 0], [-dk, dv, 0], [-dk, -dv, 0], [0, 0, ds], [0, 0, -ds]];
+  for (const sd of seeds){
+    let cur = sd, evals = 0;
+    for (const [dk, dv, ds] of [[2, 10, 2], [1, 5, 1], [1, 2, 1], [1, 1, 1]]){
+      for (let pass = 0; pass < 10; pass++){
+        let best = cur;
+        for (const [a, b, c] of moves(dk, dv, ds)){ if (Date.now() - t0 > budgetMs) break; const e = ev(cur.kn + a, cur.v0 + b, cur.sn + c); evals++; if (e && e.score < best.score - 1e-9) best = e; }
+        if (best === cur) break; cur = best;
+      }
+      if (evals > 140 || Date.now() - t0 > budgetMs) break;
+    }
+  }
+  const all = Array.from(cache.values()).filter(Boolean); all.sort((a, b) => a.score - b.score);
+  // Robustness: a stroke that only lands near the target by luck (landing jumps several inches when speed changes 3%) is demoted.
+  const pool = [];
+  for (const e of all){ if (pool.length >= 18) break; if (pool.some((q) => v2.len(v2.sub(q.r.end, e.r.end)) < 1.5)) continue; pool.push(e); }
+  for (const e of pool){
+    let sens = 0;
+    for (const f of [0.97, 1.03]){ const q = run(e.kn, e.v0 * f, e.sn, false); sens += q ? Math.min(v2.len(v2.sub(q.r.end, e.r.end)), 40) : 40; }
+    e.sens = sens / 2; e.rank = e.score + 0.05 * Math.min(e.sens, 20);
+  }
+  pool.sort((a, b) => a.rank - b.rank);
+  const picks = [];
+  for (const e of pool){
+    if (picks.length >= 5) break;
+    if (picks.some((q) => v2.len(v2.sub(q.r.end, e.r.end)) < 1.5 || (q.fam === e.fam && v2.len(v2.sub(q.r.end, e.r.end)) < 4))) continue;
+    picks.push(e);
+  }
+  return picks.map((e) => { const f = run(e.kn, e.v0, e.sn, true), tl = tipLabel(f.k0, f.side), sl = speedLabel(f.v0); f.tip = tl.full; f.tipVert = tl.vert; f.tipEnglish = tl.english; f.speed = sl.text; f.speedName = sl.name; f.inRing = f.dist <= RING_R; f.evals = cache.size; f.sens = e.sens; f.steady = e.sens <= 3 ? "steady" : e.sens <= 8 ? "somewhat sensitive to speed" : "touchy: a small speed change moves the stop a lot"; return f; });
+}
+
+function analyze(L, T, opt){ // L: layout {cb, balls, ob, pocket, target, shotType, rail}; opt.want overrides the on/off switch (tests)
+  const out = { ok: false, msg: "", cands: [], suggest: null, pred: null, want: true };
   if (!L.cb) { out.msg = "Place the cue ball."; return out; }
   const ob = L.balls.find((b) => b.n === L.ob) || L.balls[0];
   if (!ob) { out.msg = "Add a ball, then tap it to make it the object ball."; return out; }
@@ -1455,27 +1692,23 @@ function analyze(L, T){ // L: layout {cb, balls, ob, pocket, target, shotType, r
   }
   if (!pk){ out.msg = typ === "cut" ? "No makeable shot to that pocket." : ("No makeable " + typ + " with this setup."); return out; }
   out.ok = true;
-  out.pred = predictCB(pk, T);
-  const tgt = L.target || [T.L * 0.5, T.W * 0.5];
-  const sims = [];
-  for (const [tl, k0] of TIPS) for (const [sl, v0] of SPEEDS) for (const side of [0, -1, 1]) {
-    if (side && Math.abs(k0) > 0.9) continue;
-    const lv = leaveVel(pk, v0, k0); if (!lv) continue;
-    const a = lv.a, cr = pk.cut * Math.PI / 180;
-    const vOB = a.v * Math.cos(cr) * (5 / 7), dOB = vOB * vOB / (2 * MU_R * G);
-    const th = throwDeg(pk.cut, a.v, a.k), miss = pk.dOP * Math.tan(th * Math.PI / 180);
-    const r = simCB(pk.Gb, lv.Va, lv.Ws, T, side);
-    let kiss = null; for (let i = 1; i < r.pts.length && !kiss; i++){ for (const q of others){ if (distSeg([q.x, q.y], r.pts[i - 1], r.pts[i])[0] < 2 * R - 0.05){ kiss = [q.x, q.y]; break; } } }
-    if (v2.len(v2.sub(r.end, O)) < 2 * R && pk.cut < 3 && k0 > 0) kiss = O;
-    const dist = v2.len(v2.sub(r.end, tgt));
-    const score = dist + (r.scratch ? 200 : 0) + (kiss ? 40 : 0) + (dOB < pk.dOP ? 300 : 0) + (side ? 2 : 0) + Math.max(0, r.rails - 2) * 1.5;
-    sims.push({ tip: tl + (side ? (side < 0 ? " + left english" : " + right english") : ""), speed: sl, k0, side, r, kiss, dist, score, th, miss, obShort: dOB < pk.dOP, kc: a.k });
+  const want = opt && opt.want != null ? !!opt.want : wantTarget();
+  out.want = want;
+  if (!want){
+    // Target off: predict where the cue ball ends for v24's tip / english / speed controls (or opt.manual in tests).
+    const m = (opt && opt.manual) || strokeOf();
+    out.manual = m;
+    out.pred = predictCB(pk, T, Object.assign({ others }, m));
+    return out;
   }
-  sims.sort((a, b) => a.score - b.score);
-  const seen = new Set(); for (const s of sims){ const key = s.tip + s.speed; const endKey = Math.round(s.r.end[0] / 3) + "," + Math.round(s.r.end[1] / 3); if (seen.has(key) || seen.has(endKey)) continue; seen.add(key); seen.add(endKey); out.cands.push(s); if (out.cands.length >= 5) break; }
+  const tgt = L.target || [T.L * 0.5, T.W * 0.5];
+  out.cands = solveTarget(pk, O, others, tgt, T, (opt && opt.budgetMs) || 900);
+  if (out.cands.length){ const c = out.cands[0]; out.pred = { r: c.r, k0: c.k0, v0: c.v0, side: c.side, kc: c.kc }; }
   return out; }
 
 // ---------- UI ----------
+let _akey = null, _ares = null;
+function analyzeCached(){ const key = JSON.stringify([T.L, T.W, Lay.cb, Lay.balls, Lay.ob, Lay.pocket, Lay.shotType, Lay.rail, wantTarget() ? Lay.target : 0, wantTarget(), wantTarget() ? 0 : strokeOf()]); if (key !== _akey){ _ares = analyze(Lay, T); _akey = key; } return _ares; }
 let T, Lay, sel = null, res = null, showIdx = 0, fsOn = false, pickOn = false, shotMsg = "", fsScrollY = 0, _redraw = null;
 const defLayout = () => ({ size: "9", cb: [25, 25], balls: [{ n: 1, x: 70, y: 18 }], ob: 1, pocket: "auto", target: [60, 34], shotType: "cut", rail: "auto", name: "", notes: "" });
 function load(){
@@ -1504,6 +1737,7 @@ function setPocket(id){
 function enterFS(){
   if (fsOn) return;
   fsOn = true;
+  pickOn = true;
   fsScrollY = window.scrollY || 0;
   document.body.style.top = "-" + fsScrollY + "px";
   document.body.classList.add("labfs-on");
@@ -1597,10 +1831,13 @@ function pickerHTML(esc){
     const style = isCue ? "" : `--bc:${col};color:${dark(+key) ? "#fff" : "#000"}`;
     return `<button type="button" class="${cls}" data-add="${key}" aria-pressed="${on}" aria-label="${isCue ? "Cue ball" : "Ball " + label}${on ? " (on the table)" : ""}${isOb ? ", object ball" : ""}" style="${style}" title="Tap to add or remove. Long-press a ball on the table to make it the object ball.">${isCue ? "CB" : (st ? `<span class="labband"></span><span class="labn">${label}</span>` : label)}</button>`;
   };
-  let h = `<div class="labpick" id="labpick"><div class="labpick-h"><b>Balls</b><button type="button" class="btn ghost" id="labrack9">9-ball rack</button><button type="button" class="btn ghost" id="labrack8">8-ball rack</button><button type="button" class="btn ghost" id="labclear">Clear table</button>${fsOn ? `<button type="button" class="btn ghost" id="labpickx">Close</button>` : ""}</div>`;
-  h += `<div class="labpick-row">${one("cb", "CB", "#fffef5", false, !!Lay.cb, false, true)}`;
+  let h = `<div class="labpick labpick-dock" id="labpick"><div class="labpick-h"><b>Balls</b><button type="button" class="btn ghost" id="labrack9">9-ball rack</button><button type="button" class="btn ghost" id="labrack8">8-ball rack</button><button type="button" class="btn ghost" id="labclear">Clear table</button>${fsOn ? `<button type="button" class="btn ghost" id="labpickx">Hide</button>` : ""}</div>`;
+  h += `<div class="labpick-togs">`;
+  h += `<button type="button" class="btn ghost labpick-tog" id="lwantdock" aria-pressed="${wantTarget()}" aria-label="Desired cue ball location, currently ${wantTarget() ? "on" : "off"}">Target ring: ${wantTarget() ? "On" : "Off"}</button>`;
+  h += `<button type="button" class="btn ghost labpick-tog" id="lghostdock" aria-pressed="${showGhost()}" aria-label="Cue-ball aim marker, currently ${showGhost() ? "on" : "off"}">Aim marker: ${showGhost() ? "On" : "Off"}</button>`;
+  h += `</div><div class="labpick-row">${one("cb", "CB", "#fffef5", false, !!Lay.cb, false, true)}`;
   for (let n = 1; n <= 15; n++) h += one(String(n), String(n), ballCol(n), n > 8, used.has(n), Lay.ob === n, false);
-  h += `</div><div class="meta">Tap a number to add or remove that ball. Tap a ball on the table to make it the object ball. Long-press a ball in this row to set it as the object ball.</div></div>`;
+  h += `</div><div class="meta labpick-help">Tap a chip to add or remove. Long-press a chip to set the object ball.</div></div>`;
   return h;
 }
 
@@ -1643,15 +1880,17 @@ function svgTable(esc){
     }
     if (pk.hit) s += `<circle id="labrailhit" data-shot="${typ}" cx="${pk.hit[0]}" cy="${pk.hit[1]}" r=".7" fill="${aimCol}" stroke="#111" stroke-width=".12"/>`;
     if (showGhost() && pk.Gb) s += `<circle id="labghost" cx="${pk.Gb[0]}" cy="${pk.Gb[1]}" r="${R}" fill="none" stroke="${good ? "#fff" : bad}" stroke-width=".2" stroke-dasharray=".6 .4"/>`;
-    if (!showGhost() && res.pred && res.pred.r){
+    if (res.ok && !res.want && res.pred && res.pred.r){
       const pr = res.pred.r, col = "#80deea";
       s += `<polyline id="labpredpath" points="${pr.pts.map((q) => q[0].toFixed(2) + "," + q[1].toFixed(2)).join(" ")}" fill="none" stroke="${col}" stroke-width=".35" stroke-dasharray="1.1 .6"/>`;
       const rot = land ? "" : ` transform="rotate(-90 ${pr.end[0]} ${pr.end[1] - R - 1.3})"`;
       s += `<g id="labpred"><circle cx="${pr.end[0]}" cy="${pr.end[1]}" r="${R}" fill="#80deea22" stroke="${col}" stroke-width=".28" stroke-dasharray=".7 .45"/><text x="${pr.end[0]}" y="${pr.end[1] - R - 0.7}" font-size="1.35" text-anchor="middle" fill="${col}" font-family="system-ui" font-weight="700"${rot}>Predicted</text></g>`;
+      if (pr.kiss) s += `<circle cx="${pr.kiss[0]}" cy="${pr.kiss[1]}" r="${R * 1.5}" fill="none" stroke="${bad}" stroke-width=".3" stroke-dasharray=".6 .4"/>`;
     }
-    if (good && showGhost()) res.cands.forEach((c, i) => { if (i !== showIdx && showIdx !== -1) return; const col = ["#b9f6ca", "#ffab91", "#ce93d8", "#fff59d", "#80cbc4"][i]; s += `<polyline points="${c.r.pts.map((q) => q[0].toFixed(2) + "," + q[1].toFixed(2)).join(" ")}" fill="none" stroke="${col}" stroke-width="${i === showIdx ? .45 : .3}"/><circle cx="${c.r.end[0]}" cy="${c.r.end[1]}" r="${R}" fill="none" stroke="${col}" stroke-width=".3"/>`; });
+    if (good && res.want) res.cands.forEach((c, i) => { if (i !== showIdx && showIdx !== -1) return; const col = ["#b9f6ca", "#ffab91", "#ce93d8", "#fff59d", "#80cbc4"][i]; s += `<polyline points="${c.r.pts.map((q) => q[0].toFixed(2) + "," + q[1].toFixed(2)).join(" ")}" fill="none" stroke="${col}" stroke-width="${i === showIdx ? .45 : .3}"/><circle cx="${c.r.end[0]}" cy="${c.r.end[1]}" r="${R}" fill="none" stroke="${col}" stroke-width=".3"/>`;
+      if (Lay.target && (i === showIdx || (showIdx === -1 && i === 0))){ const er = c.dist > 0.6 ? `<line id="laberr" x1="${c.r.end[0]}" y1="${c.r.end[1]}" x2="${Lay.target[0]}" y2="${Lay.target[1]}" stroke="${col}" stroke-width=".25" stroke-dasharray=".5 .4"/>` : ""; const rotE = land ? "" : ` transform="rotate(-90 ${c.r.end[0]} ${c.r.end[1] + R + 3.4})"`; s += er + `<text id="laberrtxt" x="${c.r.end[0]}" y="${c.r.end[1] + R + 3.4}" font-size="1.3" text-anchor="middle" fill="${col}" font-family="system-ui" font-weight="700"${rotE}>${c.dist.toFixed(1)} in off</text>`; } });
   }
-  if (Lay.target) s += `<g data-drag="tgt"><circle cx="${Lay.target[0]}" cy="${Lay.target[1]}" r="2.2" fill="#ffffff18" stroke="#fff" stroke-width=".25" stroke-dasharray=".8 .5"/><path d="M${Lay.target[0] - 1},${Lay.target[1]} h2 M${Lay.target[0]},${Lay.target[1] - 1} v2" stroke="#fff" stroke-width=".25"/></g>`;
+  if (Lay.target && wantTarget()) s += `<g data-drag="tgt"><circle cx="${Lay.target[0]}" cy="${Lay.target[1]}" r="2.2" fill="#ffffff18" stroke="#fff" stroke-width=".25" stroke-dasharray=".8 .5"/><path d="M${Lay.target[0] - 1},${Lay.target[1]} h2 M${Lay.target[0]},${Lay.target[1] - 1} v2" stroke="#fff" stroke-width=".25"/></g>`;
   for (const b of Lay.balls){ const c = ballCol(b.n), st = b.n > 8; s += `<g data-drag="b${Lay.balls.indexOf(b)}"><circle cx="${b.x}" cy="${b.y}" r="${R * 1.7}" fill="#000" fill-opacity="0"/>` + (st ? `<circle cx="${b.x}" cy="${b.y}" r="${R}" fill="#fafafa"/><clipPath id="cl${b.x | 0}_${b.y | 0}"><rect x="${b.x - R}" y="${b.y - R * .55}" width="${2 * R}" height="${R * 1.1}"/></clipPath><circle cx="${b.x}" cy="${b.y}" r="${R}" fill="${c}" clip-path="url(#cl${b.x | 0}_${b.y | 0})"/>` : `<circle cx="${b.x}" cy="${b.y}" r="${R}" fill="${b.n ? c : "#9e9e9e"}"/>`) + `<circle cx="${b.x}" cy="${b.y}" r="${R}" fill="none" stroke="${sel === b ? "#ffd54f" : b.n === Lay.ob ? "#fff" : "#0006"}" stroke-width="${sel === b || b.n === Lay.ob ? .35 : .12}"/><text x="${b.x}" y="${b.y + .42}" font-size="1.15" text-anchor="middle" fill="${b.n === 8 || b.n === 2 || b.n === 4 || b.n === 7 ? "#fff" : "#000"}" font-family="system-ui" font-weight="700" ${land ? "" : `transform="rotate(-90 ${b.x} ${b.y})"`}>${b.n || "?"}</text></g>`; }
   if (Lay.cb) s += `<g data-drag="cb"><circle cx="${Lay.cb[0]}" cy="${Lay.cb[1]}" r="${R * 1.7}" fill="#000" fill-opacity="0"/><circle cx="${Lay.cb[0]}" cy="${Lay.cb[1]}" r="${R}" fill="#fffef5" stroke="${sel === "cb" ? "#ffd54f" : "#0006"}" stroke-width=".2"/></g>`;
   s += `</g></svg></div>`;
@@ -1662,6 +1901,28 @@ function svgTable(esc){
     s += `</div><div class="labgrip" aria-hidden="true"><span class="gl"></span><b>↕</b><span class="gt">Scroll</span><span class="gl"></span></div></div>`;
   }
   return s + `</div>`;
+}
+
+function strokeHTML(esc, opt){
+  opt = opt || {};
+  const st = strokeOf();
+  const on = (cond) => cond ? " on" : "";
+  const wrap = opt.compact ? "labfs-stroke" : "labstroke";
+  let h = `<div class="${wrap}" id="labstroke">`;
+  h += `<div class="labstroke-row"><span class="meta">Tip</span>${[["follow","Follow"],["stun","Stun"],["draw","Draw"]].map(([k, l]) => `<button type="button" class="btn ghost${on(st.tip === k)}" data-ltip="${k}">${l}</button>`).join("")}</div>`;
+  h += `<div class="labstroke-row"><span class="meta">English</span>${[[-1,"Left"],[0,"None"],[1,"Right"]].map(([k, l]) => `<button type="button" class="btn ghost${on(st.side === k)}" data-lside="${k}">${l}</button>`).join("")}</div>`;
+  h += `<div class="labstroke-row"><span class="meta">Speed</span>${[["30","Soft"],["55","Medium"],["85","Firm"]].map(([k, l]) => `<button type="button" class="btn ghost${on(Math.abs(st.v0 - +k) <= 8)}" data-lspd="${k}">${l}</button>`).join("")}</div>`;
+  h += `<label class="labstroke-sl"><input type="range" id="lspd" min="20" max="120" step="1" value="${Math.round(st.v0)}" aria-label="Cue-ball speed in inches per second"><span id="lspdv">${Math.round(st.v0)} in/s</span></label>`;
+  if (!opt.compact) h += `<div class="meta">Stun leaves along the 90° tangent; follow bends the path forward, draw bends it back. Speed sets how far the cue ball travels, including rail rebounds. English changes the rebound angle off a cushion.</div>`;
+  return h + `</div>`;
+}
+function wireStroke(redraw){
+  document.querySelectorAll("[data-ltip]").forEach((b) => b.onclick = () => { setStroke({ tip: b.dataset.ltip }); if (redraw) redraw(); });
+  document.querySelectorAll("[data-lside]").forEach((b) => b.onclick = () => { setStroke({ side: +b.dataset.lside }); if (redraw) redraw(); });
+  document.querySelectorAll("[data-lspd]").forEach((b) => b.onclick = () => { setStroke({ v0: +b.dataset.lspd }); if (redraw) redraw(); });
+  const sl = document.getElementById("lspd"), lab = document.getElementById("lspdv");
+  if (sl) sl.oninput = () => { setStroke({ v0: +sl.value }); if (lab) lab.textContent = sl.value + " in/s"; };
+  if (sl) sl.onchange = () => { if (redraw) redraw(); };
 }
 
 function readoutHTML(esc){
@@ -1675,23 +1936,41 @@ function readoutHTML(esc){
   let h = `<div class="card labshot-msg"><div class="t">${title}</div><div class="meta">${typ === "cut" ? "Cut" : "Hit"} angle <b>${pk.cut.toFixed(1)}°</b> · ball-hit fraction ≈ ${(1 - Math.sin(pk.cut * Math.PI / 180)).toFixed(2)} · CB path ${(pk.dCG / 12).toFixed(1)} ft · OB path ${(pk.dOP / 12).toFixed(1)} ft</div>`;
   if (pk.blockCB) h += `<div class="bad">⚠ Cue ball path to the ghost ball is blocked</div>`;
   if (pk.blockOB) h += `<div class="bad">⚠ Object ball path to the pocket is blocked</div>`;
-  if (!showGhost() && res.pred && res.pred.r){
-    const e = res.pred.r;
-    h += `<div class="meta">Predicted roll-to stop (natural roll, medium speed)${e.scratch ? " · ⚠ scratch" : e.rails ? ` · ${e.rails} rail${e.rails === 1 ? "" : "s"}` : ""}.</div>`;
+  h += `</div>`;
+  if (res.want){
+    const c = res.cands[0];
+    if (!c){ h += `<div class="callout" id="labreco">No tip height, english or speed gets the cue ball to the object ball cleanly for this shot. Try another pocket.</div>`; }
+    else {
+      const near = c.dist <= 1 ? "right on your target" : c.inRing ? "inside your target ring" : "";
+      h += `<div class="card reco" id="labreco"><div class="t">Best stroke for your target</div><div class="desc"><b>Tip:</b> ${esc(c.tipVert)}<br><b>English:</b> ${esc(c.tipEnglish)}<br><b>Speed:</b> ${esc(c.speed)}</div><div class="meta" id="labrecoerr">Predicted stop: <b>${c.dist.toFixed(1)} in</b> (${(c.dist / 12).toFixed(1)} ft) from your target${near ? " · " + near : ""} · ${c.r.rails} rail${c.r.rails === 1 ? "" : "s"}${c.sens != null ? " · " + c.steady : ""}</div>`;
+      if (!c.inRing) h += `<div class="meta">This is the closest the model can get: no tip height, english or speed in range lands nearer for this pocket and cue ball position. Try another pocket or move the target.</div>`;
+      if (c.r.scratch) h += `<div class="bad">⚠ Scratch risk</div>`;
+      if (c.kiss) h += `<div class="bad">⚠ Possible kiss / contact with another ball</div>`;
+      if (c.obShort) h += `<div class="bad">⚠ Object ball may not reach the pocket at this speed</div>`;
+      h += `<div class="row"><button type="button" class="btn ghost" data-use="0">Try it in manual mode</button></div></div>`;
+    }
+  } else if (res.pred && res.pred.r){
+    const e = res.pred.r, m = res.manual || strokeOf();
+    const dx = e.end[0], dy = e.end[1];
+    h += `<div class="card" id="labpredcard"><div class="t">Where the cue ball will end up</div><div class="desc">${esc(strokeLabel(m))}</div><div class="meta">Predicted stop (cyan ball): about ${(dx / 12).toFixed(1)} ft from the left short rail and ${(dy / 12).toFixed(1)} ft from the top long rail${e.scratch ? " · ⚠ scratch" : e.rails ? ` · ${e.rails} rail${e.rails === 1 ? "" : "s"}` : " · no rails"}.</div>${e.kiss && !e.scratch ? `<div class="bad">⚠ Possible kiss / contact with another ball</div>` : ""}</div>`;
+  } else if (!res.want){
+    h += `<div class="callout" id="labpredcard">With this stroke the cue ball does not reach the object ball. Add speed.</div>`;
   }
-  return h + `</div>`;
+  return h;
 }
 
 function fsBarHTML(esc){
   const lk = isLocked();
   let h = `<div class="labfs-bar">`;
   h += `<button type="button" class="btn" id="labsnap">Screenshot</button>`;
-  h += `<button type="button" class="btn" id="labadd" aria-pressed="${pickOn}">Add balls</button>`;
+  h += `<button type="button" class="btn" id="labadd" aria-pressed="${pickOn}">${pickOn ? "Hide balls" : "Balls"}</button>`;
   h += `<button type="button" id="lablock" class="btn lablock-fs ${lk ? "on" : ""}" aria-pressed="${lk}">${lk ? "Unlock" : "Lock"}</button>`;
   h += `<button type="button" class="btn" id="labfsx">Exit full screen</button>`;
   h += `</div>`;
   if (window.TableCapture) h += `<div class="labfs-sub"><button type="button" class="btn ghost" id="labproj">📽 Project on table</button></div>`;
+  h += `<div class="labfs-sub"><button type="button" class="btn ghost" id="lwantbtn" aria-pressed="${wantTarget()}">${wantTarget() ? "Target: On" : "Target: Off"}</button></div>`;
   h += `<div class="labfs-sub"><button type="button" class="btn ghost" id="lghostbtn" aria-pressed="${showGhost()}">${showGhost() ? "Hide aim marker" : "Show aim marker"}</button>${SHOTTYPES.map(([k, l]) => `<button type="button" class="btn ghost ${Lay.shotType === k ? "on" : ""}" data-ltype="${k}">${l}</button>`).join("")}</div>`;
+  if (!wantTarget()) h += strokeHTML(esc, { compact: true });
   if ((Lay.shotType === "bank" || Lay.shotType === "kick")) h += `<div class="labfs-sub"><button type="button" class="btn ghost" id="lrailauto">Auto rail</button><span class="meta">${Lay.rail && Lay.rail !== "auto" ? "Banking off the " + RAILNAME[Lay.rail] + "." : "Rail: Auto (nearest sensible)."}</span></div>`;
   if (Lay.pocket && Lay.pocket !== "auto") h += `<div class="labfs-sub"><button type="button" class="btn ghost" id="lpkauto">Auto pocket</button><span class="meta">Aiming at the ${PKNAME[Lay.pocket]}. Tap that pocket again for Auto.</span></div>`;
   if (shotMsg) h += `<div class="meta labfs-status" id="labsnapmsg">${esc(shotMsg)}</div>`;
@@ -1738,7 +2017,7 @@ window.renderLab = function($, esc, save, st){
   load();
   wireFSOnce();
   $("#title").textContent = "Shot Lab";
-  $("#headx").innerHTML = `<div class="chips">${[["table","Table"],["photo","📷 Photo"],["cap","🎥 Capture"],["saved","Saved"]].map(([k, l]) => `<button class="chip ${(st.labtab || "table") === k ? "on" : ""}" data-lt="${k}">${l}</button>`).join("")}</div>`;
+  $("#headx").innerHTML = `<div class="chips">${[["table","Table"],["photo","📷 Photo"],["cap","🎥 Capture"],["saved","Drills"]].map(([k, l]) => `<button class="chip ${(st.labtab || "table") === k ? "on" : ""}" data-lt="${k}">${l}</button>`).join("")}</div>`;
   document.querySelectorAll("[data-lt]").forEach((b) => b.onclick = () => { st.labtab = b.dataset.lt; window.renderLab($, esc, save, st); });
   const tab = st.labtab || "table";
   if (tab !== "table" && fsOn) { fsOn = false; pickOn = false; document.body.classList.remove("labfs-on"); document.body.style.top = ""; try { const ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex && (document.fullscreenElement || document.webkitFullscreenElement)) ex.call(document); } catch (e) {} }
@@ -1748,28 +2027,31 @@ window.renderLab = function($, esc, save, st){
   if (tab === "saved") return renderSaved($, esc, save, st);
   const draw = () => {
     if (Lay.balls.length && !Lay.balls.some((b) => b.n === Lay.ob)) Lay.ob = Lay.balls[0].n;
-    res = analyze(Lay, T);
+    res = analyzeCached();
     let h = `<div class="callout warnc"><b>Approximate training aid, not a physics simulator.</b> Paths use simple friction, rail-bounce and throw models from published trends (Dr. Dave TPs); real cloth, balls, cushions and your stroke will differ. Use it to plan, then test on the table.</div>`;
     h += `<div class="row"><select id="lsize">${Object.entries(TABLES).map(([k, t]) => `<option value="${k}" ${Lay.size === k ? "selected" : ""}>${t.name}</option>`).join("")}</select><select id="ltype" aria-label="Shot type">${SHOTTYPES.map(([k, l]) => `<option value="${k}" ${Lay.shotType === k ? "selected" : ""}>Shot: ${l}</option>`).join("")}</select><select id="lpk"><option value="auto">Pocket: Auto</option>${pockets(T).map((p) => `<option value="${p[0]}" ${Lay.pocket === p[0] ? "selected" : ""}>Pocket: ${PKNAME[p[0]]}</option>`).join("")}</select>${(Lay.shotType === "bank" || Lay.shotType === "kick") ? `<select id="lrail" aria-label="Bank rail"><option value="auto" ${Lay.rail === "auto" ? "selected" : ""}>Rail: Auto</option>${RAILIDS.map((r) => `<option value="${r}" ${Lay.rail === r ? "selected" : ""}>Rail: ${RAILNAME[r]}</option>`).join("")}</select>` : ""}</div>`;
-    h += `<label class="tog big" id="lghostlab"><input type="checkbox" id="lghost" ${showGhost() ? "checked" : ""}> Show cue-ball aim marker</label><div class="meta">${showGhost() ? "The dashed white circle at the object ball is where the cue ball's center should be at contact." : "Aim marker hidden. The outlined ball labeled Predicted is where a rolling cue ball should stop — not the dashed target ring."}</div>`;
+    h += `<label class="tog big" id="lwantlab"><input type="checkbox" id="lwant" ${wantTarget() ? "checked" : ""}> Desired cue ball location</label><div class="meta" id="lwantmsg">${wantTarget() ? "ON: drag the dashed target ring to where you want the cue ball to stop. The lab searches tip height, english and speed and recommends the stroke that lands closest." : "OFF: no target. Set your own tip, english and speed with the controls below and the lab shows where the cue ball will stop."}</div>`;
+    h += `<label class="tog big" id="lghostlab"><input type="checkbox" id="lghost" ${showGhost() ? "checked" : ""}> Show cue-ball aim marker</label><div class="meta">${showGhost() ? "The dashed white circle at the object ball is where the cue ball's center should be at contact." : "Aim marker hidden."}</div>`;
+    if (!wantTarget()) h += strokeHTML(esc);
     h += `<div id="tblwrap" class="${fsOn ? "labfs-overlay" : ""}">`;
     if (fsOn) h += fsBarHTML(esc) + `<div class="labfs-stage">`;
     h += svgTable(esc);
-    if (fsOn) h += `</div>` + readoutHTML(esc) + (pickOn ? pickerHTML(esc) : "");
+    if (fsOn) h += `</div>` + readoutHTML(esc);
+    if (!fsOn || pickOn) h += pickerHTML(esc);
     h += `</div>`;
     if (!fsOn){
       h += readoutHTML(esc);
-      h += `<div class="meta">Drag the cue ball, balls and the dashed target ring (where you want the cue ball to finish). Choose Cut, Bank or Kick, then tap a pocket (and a rail, or leave Rail on Auto). Tap a ball to make it the object ball. To scroll, drag the strip beside the table, the brown rail or the felt, or lock the table with the padlock. Rotate the phone for a bigger landscape table.</div>`;
-      h += pickerHTML(esc);
+      h += `<div class="meta">Drag the cue ball and balls${wantTarget() ? " and the dashed target ring (where you want the cue ball to finish)" : ""}. Choose Cut, Bank or Kick, then tap a pocket (and a rail, or leave Rail on Auto). Tap a ball to make it the object ball. To scroll, drag the strip beside the table, the brown rail or the felt, or lock the table with the padlock. Rotate the phone for a bigger landscape table.</div>`;
     }
     if (sel && sel !== "cb") h += `<div class="card"><b>Selected: ball ${sel.n || "?"}</b><div class="row"><button class="btn" id="mkob">Make object ball</button><select id="setn"><option value="">Set number…</option>${[...Array(15)].map((_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("")}</select><button class="btn ghost" id="delb">Remove</button></div></div>`;
-    if (res.ok){
+    if (res.ok && res.want){
       if (!res.cands.length) h += `<div class="callout">No candidate reaches the object ball cleanly. Try another pocket.</div>`;
-      h += res.cands.map((c, i) => `<div class="card cand ${i === showIdx ? "on" : ""}" data-ci="${i}"><div class="t">${i + 1}. ${esc(c.tip)} · ${c.speed}</div><div class="meta">Ends ${(c.dist).toFixed(0)} in from your target · ${c.r.rails} rail${c.r.rails === 1 ? "" : "s"} · cue ball arrives with ${c.kc > 0.8 ? "natural roll" : c.kc > 0.2 ? "some follow" : c.kc > -0.2 ? "stun (no spin)" : "draw"}</div><div class="meta">Throw estimate ≈ ${c.th.toFixed(1)}° (≈ ${c.miss.toFixed(1)} in at the pocket) - aim a touch thicker${c.side ? "; sidespin also squirts and throws, adjust" : ""}</div>${c.r.scratch ? `<div class="bad">⚠ Scratch risk</div>` : ""}${c.kiss ? `<div class="bad">⚠ Possible kiss / contact with another ball</div>` : ""}${c.obShort ? `<div class="bad">⚠ Object ball may not reach the pocket at this speed</div>` : ""}</div>`).join("");
+      else h += `<div class="meta">Other strokes that also finish near your target (tap one to see its path):</div>`;
+      h += res.cands.map((c, i) => `<div class="card cand ${i === showIdx ? "on" : ""}" data-ci="${i}"><div class="t">${i + 1}. ${esc(c.tip)} · ${esc(c.speed)}</div><div class="meta">Predicted stop <b>${(c.dist).toFixed(1)} in</b> from your target${c.inRing ? " (inside the ring)" : ""} · ${c.r.rails} rail${c.r.rails === 1 ? "" : "s"} · cue ball arrives with ${c.kc > 0.8 ? "natural roll" : c.kc > 0.2 ? "some follow" : c.kc > -0.2 ? "stun (no spin)" : "draw"} · ${esc(c.steady)}</div><div class="meta">Throw estimate ≈ ${c.th.toFixed(1)}° (≈ ${c.miss.toFixed(1)} in at the pocket) - aim a touch thicker${c.side ? "; sidespin also squirts and throws, adjust" : ""}</div>${c.r.scratch ? `<div class="bad">⚠ Scratch risk</div>` : ""}${c.kiss ? `<div class="bad">⚠ Possible kiss / contact with another ball</div>` : ""}${c.obShort ? `<div class="bad">⚠ Object ball may not reach the pocket at this speed</div>` : ""}<div class="row"><button type="button" class="btn ghost" data-use="${i}">Try it in manual mode</button></div></div>`).join("");
       h += `<div class="row"><button class="btn ghost" id="showall">${showIdx === -1 ? "Show one path" : "Show all paths"}</button></div>`;
     }
-    h += `<div class="card"><div class="t">Save layout</div><input type="text" id="lname" placeholder="Name (e.g. 'Right cut, side pocket')" value="${esc(Lay.name || "")}"><textarea id="lnotes" placeholder="Notes">${esc(Lay.notes || "")}</textarea><div class="row"><button class="btn" id="lsave">Save</button><button class="btn ghost" id="lreset">Reset table</button></div></div>`;
-    h += `<details><summary>How the suggestions work</summary><div class="inner desc">Ghost ball and cut angle from simple geometry. Bank and kick shots use mirror-image (equal-angle) aim across the chosen rail, with the table's real size; Rail: Auto picks the shortest clean one-rail path. After contact the cue ball keeps the tangent part of its speed and its spin; friction bends it from the tangent line (stun) toward the 30° roll line or back for draw (the trisect and 30° rules come out of this). The Predicted marker (when the aim marker is hidden) uses a natural rolling cue ball at medium speed, independent of your target ring, and can bounce off one or two rails. Rails bounce with a restitution of ${E_RAIL}, so rebound angles come out wider than the approach (TP 6.3). Throw uses a rough 0-5° estimate (largest near half-ball and at slow speed). Candidates: 7 tip heights × 4 speeds (+ left/right english), ranked by how close the cue ball ends to your target, with penalties for scratches, kisses and short object balls. This is a training aid, not a physics simulator: cloth, cushions, throw, and spin transfer on banks will differ on a real table.</div></details>`;
+    h += `<div class="card"><div class="t">Save as drill</div><div class="meta">Stores the balls, shot type, rail, pocket, and the current tip / speed / english. Open it later from the Drills tab.</div><input type="text" id="lname" placeholder="Name (e.g. 'Right cut, stun to the side')" value="${esc(Lay.name || "")}"><textarea id="lnotes" placeholder="Notes">${esc(Lay.notes || "")}</textarea><div class="row"><button class="btn" id="lsave">Save drill</button><button class="btn ghost" id="lreset">Reset table</button></div></div>`;
+    h += `<details><summary>How the suggestions work</summary><div class="inner desc">Ghost ball and cut angle from simple geometry. Bank and kick shots use mirror-image (equal-angle) aim across the chosen rail, with the table's real size; Rail: Auto picks the shortest clean one-rail path. After contact the cue ball keeps the tangent part of its speed and its spin; friction bends it from the tangent line (stun) toward the 30° roll line or back for draw (the trisect and 30° rules come out of this). The Predicted marker (target OFF) uses the tip, speed and english you set with the Follow / Stun / Draw, english and speed controls, and can bounce off the rails. Stun leaves along the 90° tangent; follow and draw bend the path after contact; speed sets travel distance; sidespin changes the rebound off a cushion. Rails bounce with a restitution of ${E_RAIL}, so rebound angles come out wider than the approach (TP 6.3). Throw uses a rough 0-5° estimate (largest near half-ball and at slow speed). Desired cue ball location: when ON, the lab runs the same physics over a grid of tip heights (1/8-tip steps), english (1/4 steps) and speeds (15-120 in/s, the app's Soft to Power range), then refines the best starting points one small step at a time, and ranks strokes by how close the cue ball stops to your target (scratches, kisses, an object ball that can't reach the pocket, extra rails and strokes whose landing swings a lot with a 3% speed change are all penalised). When OFF there is no target: you set the stroke with the existing tip / english / speed controls and the Predicted ball shows where the cue ball stops. This is a training aid, not a physics simulator: cloth, cushions, throw, and spin transfer on banks will differ on a real table.</div></details>`;
     $("#main").innerHTML = h; wire();
   };
   _redraw = draw;
@@ -1781,14 +2063,20 @@ window.renderLab = function($, esc, save, st){
     const rauto = $("#lrailauto"); if (rauto) rauto.onclick = () => { Lay.rail = "auto"; persist(); draw(); };
     const lpk = $("#lpk"); if (lpk) lpk.onchange = (e) => { setPocket(e.target.value); draw(); };
     const auto = $("#lpkauto"); if (auto) auto.onclick = () => { setPocket("auto"); draw(); };
+    const wt = $("#lwant"); if (wt) wt.onchange = (e) => { setWantTarget(e.target.checked); showIdx = 0; draw(); };
+    const wtb = $("#lwantbtn"); if (wtb) wtb.onclick = () => { setWantTarget(!wantTarget()); showIdx = 0; draw(); };
+    const wtd = $("#lwantdock"); if (wtd) wtd.onclick = () => { setWantTarget(!wantTarget()); showIdx = 0; draw(); };
+    document.querySelectorAll("[data-use]").forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); const c = res && res.cands[+b.dataset.use]; if (!c) return; strokeFromCand(c); setWantTarget(false); draw(); });
     const gh = $("#lghost"); if (gh) gh.onchange = (e) => { setShowGhost(e.target.checked); draw(); };
     const ghbtn = $("#lghostbtn"); if (ghbtn) ghbtn.onclick = () => { setShowGhost(!showGhost()); draw(); };
+    const ghd = $("#lghostdock"); if (ghd) ghd.onclick = () => { setShowGhost(!showGhost()); draw(); };
+    wireStroke(draw);
     const mk = $("#mkob"); if (mk) mk.onclick = () => { Lay.ob = sel.n; persist(); draw(); };
     const sn = $("#setn"); if (sn) sn.onchange = (e) => { const n = +e.target.value; const o = Lay.balls.find((b) => b.n === n && b !== sel); if (o) o.n = 0; sel.n = n; persist(); draw(); };
     const db = $("#delb"); if (db) db.onclick = () => { Lay.balls.splice(Lay.balls.indexOf(sel), 1); if (Lay.ob === sel.n) Lay.ob = Lay.balls[0] ? Lay.balls[0].n : null; sel = null; persist(); draw(); };
     document.querySelectorAll(".cand").forEach((c) => c.onclick = () => { showIdx = +c.dataset.ci; draw(); });
     const sa = $("#showall"); if (sa) sa.onclick = () => { showIdx = showIdx === -1 ? 0 : -1; draw(); };
-    $("#lsave").onclick = () => { Lay.name = $("#lname").value.trim() || ("Layout " + new Date().toLocaleString()); Lay.notes = $("#lnotes").value; const all = LS("pt_layouts", []); all.unshift(Object.assign(JSON.parse(JSON.stringify(Lay)), { date: new Date().toISOString() })); SS("pt_layouts", all); persist(); alert("Saved: " + Lay.name); };
+    $("#lsave").onclick = () => { Lay.name = $("#lname").value.trim() || ("Drill " + new Date().toLocaleString()); Lay.notes = $("#lnotes").value; persist(); const all = allDrills(); all.unshift(currentDrill(Lay.name, Lay.notes)); saveDrills(all); alert("Saved drill: " + Lay.name + ". Find it under Drills."); };
     $("#lreset").onclick = () => { Lay = defLayout(); T = TABLES["9"]; sel = null; persist(); draw(); };
     const fsbtn = $("#labfsbtn"); if (fsbtn) fsbtn.onclick = () => enterFS();
     const fsx = $("#labfsx"); if (fsx) fsx.onclick = () => exitFS();
@@ -1859,17 +2147,93 @@ window.renderLab = function($, esc, save, st){
   window.onorientationchange = () => { if (st.view === "lab") draw(); };
 };
 
-function renderSaved($, esc, save, st){
-  const all = LS("pt_layouts", []);
-  let h = `<div class="row"><button class="btn" id="exp">Export all (JSON)</button><label class="btn ghost" style="display:inline-flex;align-items:center;justify-content:center">Import JSON<input type="file" id="imp" accept="application/json,.json" style="display:none"></label></div>`;
-  h += all.length ? all.map((l, i) => `<div class="card"><div class="t">${esc(l.name)}</div><div class="meta">${new Date(l.date).toLocaleString()} · ${TABLES[l.size] ? TABLES[l.size].name : l.size} · ${l.balls.length} object ball(s)</div>${l.notes ? `<div class="desc">${esc(l.notes)}</div>` : ""}<div class="row"><button class="btn" data-ld="${i}">Load</button><button class="btn ghost" data-del="${i}">Delete</button></div></div>`).join("") : `<div class="callout">No saved layouts yet. Set up a shot on the Table tab and tap Save.</div>`;
-  $("#main").innerHTML = h;
-  document.querySelectorAll("[data-ld]").forEach((b) => b.onclick = () => { const lay = all[+b.dataset.ld]; SS("pt_lab_cur", lay); SS("pt_lab_pocket", (lay && lay.pocket) || "auto"); SS("pt_lab_shotType", (lay && lay.shotType) || "cut"); SS("pt_lab_rail", (lay && lay.rail) || "auto"); st.labtab = "table"; window.renderLab($, esc, save, st); });
-  document.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => { if (confirm("Delete this layout?")) { all.splice(+b.dataset.del, 1); SS("pt_layouts", all); renderSaved($, esc, save, st); } });
-  $("#exp").onclick = () => { const blob = new Blob([JSON.stringify({ app: "Road Warrior Shot Lab", version: 1, layouts: all }, null, 1)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "road-warrior-shotlab-layouts.json"; document.body.appendChild(a); a.click(); a.remove(); };
-  $("#imp").onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((t) => { try { const j = JSON.parse(t); const arr = Array.isArray(j) ? j : j.layouts || [j]; const ok = arr.filter((l) => l && l.balls && l.size); SS("pt_layouts", ok.concat(all)); alert("Imported " + ok.length + " layout(s)."); renderSaved($, esc, save, st); } catch (err) { alert("That file isn't a Shot Lab JSON export."); } }); };
+function uid(){ return "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function layoutToDrill(l){
+  return {
+    id: l.id || uid(),
+    name: l.name || "Untitled drill",
+    notes: l.notes || "",
+    date: l.date || new Date().toISOString(),
+    size: l.size || "9",
+    cb: l.cb, balls: (l.balls || []).map((b) => ({ n: b.n, x: b.x, y: b.y })),
+    ob: l.ob, pocket: l.pocket || "auto", target: l.target,
+    shotType: l.shotType || "cut", rail: l.rail || "auto",
+    stroke: l.stroke || null
+  };
 }
-window.ShotLab = { analyze, predictCB, TABLES, pockets, R, approach, simCB, evalPocket, evalBank, evalKick, PKNAME, RAILNAME, RAILIDS, showGhost, setShowGhost, captureTable };
+function migrateDrills(){
+  const cur = LS("pt_drills", []);
+  const old = LS("pt_layouts", []);
+  if (!old.length) return cur;
+  const have = new Set(cur.map((d) => (d.name || "") + "|" + (d.date || "")));
+  old.forEach((l) => {
+    const rec = layoutToDrill(l);
+    const k = rec.name + "|" + rec.date;
+    if (!have.has(k)){ have.add(k); cur.push(rec); }
+  });
+  SS("pt_drills", cur);
+  SS("pt_layouts", []);
+  return cur;
+}
+function allDrills(){ return migrateDrills(); }
+function saveDrills(all){ SS("pt_drills", all); }
+function currentDrill(name, notes){
+  return layoutToDrill(Object.assign(JSON.parse(JSON.stringify(Lay)), { name: name, notes: notes || "", date: new Date().toISOString(), id: uid(), stroke: strokeOf() }));
+}
+function loadDrill(d){
+  if (!d) return;
+  Lay = Object.assign(defLayout(), {
+    size: d.size || "9", cb: d.cb, balls: (d.balls || []).map((b) => ({ n: b.n, x: b.x, y: b.y })),
+    ob: d.ob, pocket: d.pocket || "auto", target: d.target,
+    shotType: d.shotType || "cut", rail: d.rail || "auto",
+    name: d.name || "", notes: d.notes || ""
+  });
+  T = TABLES[Lay.size] || TABLES["9"];
+  if (d.stroke) { setStroke(d.stroke); setWantTarget(false); }
+  persist();
+}
+
+function renderSaved($, esc, save, st){
+  const all = allDrills();
+  let h = `<div class="callout">Save a shot from the Table tab — balls, pocket, Cut/Bank/Kick, rail, and the current tip/speed/english — then load it back, project it, or open it in Table Capture.</div>`;
+  h += `<div class="row"><button class="btn" id="exp">Export drills (JSON)</button><label class="btn ghost" style="display:inline-flex;align-items:center;justify-content:center">Import JSON<input type="file" id="imp" accept="application/json,.json" style="display:none"></label></div>`;
+  if (!all.length) h += `<div class="callout">No drills yet. Set up a shot on the Table tab and tap Save as drill.</div>`;
+  all.forEach((l, i) => {
+    const typ = (l.shotType === "bank" || l.shotType === "kick") ? l.shotType[0].toUpperCase() + l.shotType.slice(1) : "Cut";
+    const stroke = l.stroke ? strokeLabel(Object.assign({ tip: "follow", v0: 55, side: 0 }, l.stroke)) : "";
+    h += `<div class="card" data-drill="${esc(l.id)}"><div class="t">${esc(l.name)}</div><div class="meta">${l.date ? esc(new Date(l.date).toLocaleString()) : ""} · ${esc(TABLES[l.size] ? TABLES[l.size].name : l.size)} · ${typ}${(l.rail && l.rail !== "auto") ? " off the " + RAILNAME[l.rail] : ""} · ${(l.balls || []).length} object ball(s)${stroke ? " · " + esc(stroke) : ""}</div>`;
+    if (l.notes) h += `<div class="desc">${esc(l.notes)}</div>`;
+    h += `<div class="row"><button class="btn" data-ld="${i}">Load in Shot Lab</button><button class="btn ghost" data-dup="${i}">Duplicate</button></div>`;
+    h += `<div class="row"><button class="btn ghost" data-ren="${i}">Rename</button><button class="btn ghost" data-del="${i}">Delete</button></div>`;
+    h += `<div class="row"><button class="btn ghost" data-proj="${i}">📽 Project</button><button class="btn ghost" data-cap="${i}">Open in Capture</button></div></div>`;
+  });
+  $("#main").innerHTML = h;
+  const goTable = (d) => { loadDrill(d); st.labtab = "table"; window.renderLab($, esc, save, st); };
+  document.querySelectorAll("[data-ld]").forEach((b) => b.onclick = () => goTable(all[+b.dataset.ld]));
+  document.querySelectorAll("[data-dup]").forEach((b) => b.onclick = () => {
+    const src = all[+b.dataset.dup], copy = layoutToDrill(JSON.parse(JSON.stringify(src)));
+    copy.id = uid(); copy.name = (src.name || "Drill") + " copy"; copy.date = new Date().toISOString();
+    all.unshift(copy); saveDrills(all); renderSaved($, esc, save, st);
+  });
+  document.querySelectorAll("[data-ren]").forEach((b) => b.onclick = () => {
+    const d = all[+b.dataset.ren]; const n = prompt("Rename this drill:", d.name || "");
+    if (n == null) return; d.name = n.trim() || d.name; saveDrills(all); renderSaved($, esc, save, st);
+  });
+  document.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => { if (confirm("Delete this drill?")) { all.splice(+b.dataset.del, 1); saveDrills(all); renderSaved($, esc, save, st); } });
+  document.querySelectorAll("[data-proj]").forEach((b) => b.onclick = () => {
+    const d = all[+b.dataset.proj]; loadDrill(d);
+    if (window.TableCapture && TableCapture.projectShotLab) TableCapture.projectShotLab(Lay);
+  });
+  document.querySelectorAll("[data-cap]").forEach((b) => b.onclick = () => {
+    const d = all[+b.dataset.cap]; loadDrill(d);
+    if (window.TableCapture && TableCapture.openLayout) TableCapture.openLayout(TableCapture.fromShotLab(Lay));
+    st.labtab = "cap"; window.renderLab($, esc, save, st);
+  });
+  $("#exp").onclick = () => { const blob = new Blob([JSON.stringify({ app: "Road Warrior drills", version: 1, drills: all }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "road-warrior-drills.json"; document.body.appendChild(a); a.click(); a.remove(); };
+  $("#imp").onchange = (e) => { const f = e.target.files[0]; if (!f) return; f.text().then((txt) => { try { const j = JSON.parse(txt); const arr = Array.isArray(j) ? j : j.drills || j.layouts || [j]; const ok = arr.filter((l) => l && l.balls && l.size).map(layoutToDrill); saveDrills(ok.concat(allDrills())); alert("Imported " + ok.length + " drill(s)."); renderSaved($, esc, save, st); } catch (err) { alert("That file isn't a drill or Shot Lab JSON export."); } }); };
+}
+
+window.ShotLab = { analyze, predictCB, solveTarget, leaveVel, wantTarget, setWantTarget, tipLabel, speedLabel, strokeFromCand, tipModeOf, MU_R, G, TABLES, pockets, R, approach, simCB, evalPocket, evalBank, evalKick, PKNAME, RAILNAME, RAILIDS, showGhost, setShowGhost, captureTable, strokeOf, setStroke, strokeHTML, wireStroke, strokeLabel, TIPMODES, SPEEDS, allDrills, saveDrills, loadDrill, currentDrill, layoutToDrill };
 })();
 // ---------- Photo to layout (all on-device; nothing is uploaded) ----------
 (function(){
@@ -1965,8 +2329,9 @@ window.PhotoLab = function($, esc, back, setLayout){
 
 </script>
 <script>
-// Adaptive plan: profile, skill tests, plan engine, warm-up, ratings cards.
-(function(){
+// CONTENT FILE: adaptive-plan tables (rating charts, skill-test definitions, drill text, plan video lists, warm-up steps, day sets).
+// Edit values here; the engine, scoring and screens are in adaptive.js. Loaded BEFORE adaptive.js; exposes window.AdaptiveData.
+window.AdaptiveData = (function(){
 const BU = "https://billiarduniversity.org";
 const BUDOC = (f) => BU + "/documents/" + f + ".pdf";
 // BU Rating Comparisons chart (billiarduniversity.org/documents/BU_Rating_Comparisons.pdf). APA columns intentionally left out.
@@ -1985,20 +2350,8 @@ const BUCHART = [
   [30,39,"mid beginner",250,299,"D","4, 5","1350–1424","-6, -7"],
   [20,29,"lower beginner",200,249,"D-","3, 4","1300–1349","-8, -9"],
   [0,19,"novice",0,199,"D--","2","< 1300","-10"]];
-const buRow = (f) => BUCHART.find((r) => f >= r[3] && f <= r[4]) || BUCHART[BUCHART.length-1];
 // Smooth BU total (out of 200) vs Fargo, through the middle of each band.
 const BUPTS = [[100,10],[225,25],[275,35],[325,47],[375,62],[425,82],[475,102],[525,117],[575,132],[625,147],[670,160],[710,170],[750,180],[800,193]];
-const interp = (pts, x) => { if (x <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [a,b] = pts[i-1], [c,d] = pts[i]; return b + (d-b)*(x-a)/(c-a); } return pts[pts.length-1][1]; };
-const CURVES = {
-  bu: (f, max) => interp(BUPTS, f) / 200 * max,
-  // Colenso bands (Dr. Dave shot-making page): C 30–44, B 45–59, A 60–69, pro 70–79; letters mapped to Fargo with the BU chart.
-  colenso: (f, max) => interp([[150,12],[275,25],[425,37],[575,52],[710,65],[780,75]], f) / 80 * max,
-  // Hopkins Q-Skill bands: D 30–60, C 60–90, B 90–120, A 121–160, AA 160–180, AAA 180–200.
-  hq: (f) => interp([[150,20],[275,45],[425,75],[575,105],[710,140],[760,170],[800,190]], f),
-  // Straight-pool high run (Dan White via AZB, on Dr. Dave's page): D 14, C 28, B 35, A 56, Pro 98.
-  sp: (f) => interp([[150,7],[275,14],[425,28],[575,35],[710,56],[780,98]], f)
-};
-const LV = (f) => f < 350 ? "B" : f < 500 ? "I" : f < 650 ? "E" : "P";
 const LVN = { B: "Beginner", I: "Intermediate", E: "Expert", P: "Professional" };
 const SELF_F = { B: 300, I: 425, E: 560, P: 700 };
 const AREAS = {
@@ -2066,8 +2419,49 @@ const TESTS = [
   { id: "s9", area: "jm", name: "BU S9 jump or massé", max: 3, curve: "bu", basis: "derived", optional: true, how: "3 attempts over or around a blocker. 1 point per pot without touching the blocker.", src: [["BU Exam II Bachelors (PDF)", BUDOC("BU_Exam-II_Skills-Bachelors")]], vids: [V("Jump shot (Dr. Dave)", "NFd9tUgFbFE")] },
   { id: "prs", area: "mental", name: "Pressure self-test: longest streak", max: 10, curve: "bu", basis: "estimate", how: "10 medium cuts set up the same way, full pre-shot routine on each. Score = your longest run of makes (10 max).", src: [], vids: [V("3 tools to deal with pressure (Niels Feijen)", "FmLIxmbPVv4")] }
 ];
-const Lg = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
-const Sg = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const FARGO_LOOKUP = "https://fairmatch.fargorate.com/";
+const BASIS = { sourced: "Sourced benchmark", derived: "Derived from a sourced chart", estimate: "App estimate" };
+const DAYSETS = { 1: ["Sat"], 2: ["Tue","Sat"], 3: ["Mon","Wed","Fri"], 4: ["Mon","Tue","Thu","Fri"], 5: ["Mon","Tue","Wed","Thu","Fri"], 6: ["Mon","Tue","Wed","Thu","Fri","Sat"], 7: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"] };
+const GAMESN = { "8": "8-ball", "9": "9-ball", "10": "10-ball", sp: "straight pool", op: "one-pocket", bk: "bank pool", sn: "snooker", us: "UK 8-ball" };
+const GAMEV = { "9": [V("Basic 9-ball pattern drill (Darren Appleton)", "GGm08omfgwA")], "10": [V("Basic 9-ball pattern drill (Darren Appleton)", "GGm08omfgwA")], "8": [V("Top 10 pattern play principles (Dr. Dave)", "DMlQGu_pRNU")], sp: [V("Equal Offense vs the ghost (Shortstop On Pool)", "VMHvv7toICw")], bk: [V("Bank to all pockets (Dr. Dave)", "tVpfIgPC6F8")] };
+// ---------- Warm-up ----------
+const WU = {
+  steps: [
+    ["stroke", "Stroke and speed", "Slow practice strokes, then lag-length speed shots: stop the cue ball near the far rail.", [V("Get-in-stroke drill (Corey Deuel)", "pLfJh_6YDVw")]],
+    ["sfd", "Stop, follow, draw", "Short straight-ins: 3 stops, 3 follows, 3 draws. Feel the tip contact.", [V("Stop, follow and draw drill (Dr. Dave)", "xUA1lsGKEAc")]],
+    ["long", "Long-shot alignment", "3–5 long straight-ins; check you stay down and finish straight.", [V("How to shoot a long stop shot (FX Billiards)", "urWaiWeM7xE")]],
+    ["weak", "Light pass at your weakest area", "", []],
+    ["conf", "Confidence shots", "Easy shots you like to make, at match speed, with your full pre-shot routine.", [V("3-step pre-shot routine (Jasmin Ouschan)", "VSHni6W1y6M")]],
+    ["brk", "Break (if the room allows)", "2–3 breaks at 80–90% power; focus on a square hit and a cue ball that stays in the middle.", [V("Break shot technique (Dr. Dave)", "Av2DNdWzziA")]],
+    ["lag", "Lag", "3 lags: aim to stop within a ball width of the head rail.", [V("NO LAG CAN STOP ME FROM WINNING (Slivovich)", "FMjdnBUrvS8")]]],
+  mins: { 10: [2,2,1,1,1,2,1], 20: [3,4,3,3,2,3,2], 30: [5,5,4,5,4,4,3] }
+};
+// ---------- Ratings cards (no APA) ----------
+const CSI = [[721,9999,"A++","10"],[650,720,"A+","9"],[600,649,"A","9"],[550,599,"A−","8"],[500,549,"B+","8"],[450,499,"B","7"],[400,449,"B−","6"],[350,399,"C+","5"],[300,349,"C","4"],[250,299,"D+","3"],[0,249,"D","2"]];
+const UPLSTART = [[0,300,300],[301,350,350],[351,400,400],[401,450,450],[451,515,500],[516,550,550],[551,615,600],[616,650,650],[651,9999,700]];
+return { BU, BUDOC, BUCHART, BUPTS, LVN, SELF_F, AREAS, V, AV, DRILL, TESTS, FARGO_LOOKUP, BASIS, DAYSETS, GAMESN, GAMEV, WU, CSI, UPLSTART };
+})();
+
+</script>
+<script>
+// Adaptive plan: profile, skill tests, plan engine, warm-up, ratings cards.
+(function(){
+// Content tables live in data/adaptive.js (window.AdaptiveData).
+const { BU, BUDOC, BUCHART, BUPTS, LVN, SELF_F, AREAS, V, AV, DRILL, TESTS, FARGO_LOOKUP, BASIS, DAYSETS, GAMESN, GAMEV, WU, CSI, UPLSTART } = window.AdaptiveData;
+const buRow = (f) => BUCHART.find((r) => f >= r[3] && f <= r[4]) || BUCHART[BUCHART.length-1];
+const interp = (pts, x) => { if (x <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [a,b] = pts[i-1], [c,d] = pts[i]; return b + (d-b)*(x-a)/(c-a); } return pts[pts.length-1][1]; };
+const CURVES = {
+  bu: (f, max) => interp(BUPTS, f) / 200 * max,
+  // Colenso bands (Dr. Dave shot-making page): C 30–44, B 45–59, A 60–69, pro 70–79; letters mapped to Fargo with the BU chart.
+  colenso: (f, max) => interp([[150,12],[275,25],[425,37],[575,52],[710,65],[780,75]], f) / 80 * max,
+  // Hopkins Q-Skill bands: D 30–60, C 60–90, B 90–120, A 121–160, AA 160–180, AAA 180–200.
+  hq: (f) => interp([[150,20],[275,45],[425,75],[575,105],[710,140],[760,170],[800,190]], f),
+  // Straight-pool high run (Dan White via AZB, on Dr. Dave's page): D 14, C 28, B 35, A 56, Pro 98.
+  sp: (f) => interp([[150,7],[275,14],[425,28],[575,35],[710,56],[780,98]], f)
+};
+const LV = (f) => f < 350 ? "B" : f < 500 ? "I" : f < 650 ? "E" : "P";
+const Lg = window.RW.Lg; // shared helper (shared/util.js)
+const Sg = window.RW.SgStrict;
 const DEFPROF = { fargo: 500, useFargo: true, self: "E", hand: "R", eye: "R", cross: true, days: 5, hours: 3, games: ["8","9","10","sp"], weak: ["aimR"], jm: false, mode: "built", tbl: 9, csi: "", otherRating: "", ratingSet: true };
 const NEWPROF = { fargo: 425, useFargo: false, self: "I", hand: "R", eye: "R", cross: false, days: 5, hours: 3, games: ["8","9","10"], weak: [], jm: false, mode: "built", tbl: 9, csi: "", otherRating: "", ratingSet: false };
 const hasProfile = () => { try { return localStorage.getItem("pt_profile") != null; } catch (e) { return false; } };
@@ -2088,12 +2482,27 @@ const skillLabel = (p) => {
   if (hasSavedRating(p)) return LVN[LV(f)] + " (Fargo " + f + (p.useFargo ? "" : ", self-rated") + ")";
   return "Intermediate (estimated — add your Fargo or level for a tighter fit)";
 };
-const FARGO_LOOKUP = "https://fairmatch.fargorate.com/";
-const scores = () => Lg("pt_tests", {}); // id -> [{d, raw}]
+const scores = () => Lg("pt_tests", {}); // id -> [{d, raw, taps?}]
 const latest = (id) => { const a = scores()[id]; return a && a.length ? a[a.length-1] : null; };
+function saveTestScore(id, raw, extra){
+  const t = TESTS.find((x) => x.id === id);
+  const v = typeof raw === "number" ? raw : parseFloat(raw);
+  if (!t || isNaN(v) || v < 0 || v > t.max) return false;
+  const rec = { d: new Date().toISOString().slice(0, 10), raw: v };
+  if (extra && typeof extra === "object"){
+    if (Array.isArray(extra.taps)) rec.taps = extra.taps.slice();
+    if (extra.made != null) rec.made = extra.made;
+    if (extra.attempts != null) rec.attempts = extra.attempts;
+    if (extra.streak != null) rec.streak = extra.streak;
+  }
+  const s = scores();
+  (s[id] = s[id] || []).push(rec);
+  Sg("pt_tests", s);
+  Sg("pt_aplan", generate(prof(), Lg("pt_aplan", null)));
+  return rec;
+}
 const bench = (t, f) => t.curve === "hq" ? CURVES.hq(f) : t.curve === "sp" ? Math.min(100, CURVES.sp(f)) : CURVES[t.curve](f, t.max);
 const norm = (t, raw) => Math.max(0, Math.min(100, Math.round(raw / t.max * 100)));
-const BASIS = { sourced: "Sourced benchmark", derived: "Derived from a sourced chart", estimate: "App estimate" };
 function areaStats(p){
   const f = skillFargo(p), out = {};
   Object.keys(AREAS).forEach((a) => {
@@ -2114,9 +2523,6 @@ function areaStats(p){
   if (r && l && r.score != null && l.score != null) { if (r.score + 8 < l.score) r.gap += 8; if (l.score + 8 < r.score) l.gap += 8; }
   return out;
 }
-const DAYSETS = { 1: ["Sat"], 2: ["Tue","Sat"], 3: ["Mon","Wed","Fri"], 4: ["Mon","Tue","Thu","Fri"], 5: ["Mon","Tue","Wed","Thu","Fri"], 6: ["Mon","Tue","Wed","Thu","Fri","Sat"], 7: ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"] };
-const GAMESN = { "8": "8-ball", "9": "9-ball", "10": "10-ball", sp: "straight pool", op: "one-pocket", bk: "bank pool", sn: "snooker", us: "UK 8-ball" };
-const GAMEV = { "9": [V("Basic 9-ball pattern drill (Darren Appleton)", "GGm08omfgwA")], "10": [V("Basic 9-ball pattern drill (Darren Appleton)", "GGm08omfgwA")], "8": [V("Top 10 pattern play principles (Dr. Dave)", "DMlQGu_pRNU")], sp: [V("Equal Offense vs the ghost (Shortstop On Pool)", "VMHvv7toICw")], bk: [V("Bank to all pockets (Dr. Dave)", "tVpfIgPC6F8")] };
 const hm = (m) => Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
 function generate(p, keep){
   const A = areaStats(p), days = DAYSETS[Math.max(1, Math.min(7, +p.days || 5))], total = Math.max(30, Math.round((+p.hours || 3) * 60));
@@ -2199,18 +2605,6 @@ function generate(p, keep){
 }
 const getPlan = () => { const p = prof(); let pl = Lg("pt_aplan", null); if (!pl) { pl = generate(p); Sg("pt_aplan", pl); } return pl; };
 
-// ---------- Warm-up ----------
-const WU = {
-  steps: [
-    ["stroke", "Stroke and speed", "Slow practice strokes, then lag-length speed shots: stop the cue ball near the far rail.", [V("Get-in-stroke drill (Corey Deuel)", "pLfJh_6YDVw")]],
-    ["sfd", "Stop, follow, draw", "Short straight-ins: 3 stops, 3 follows, 3 draws. Feel the tip contact.", [V("Stop, follow and draw drill (Dr. Dave)", "xUA1lsGKEAc")]],
-    ["long", "Long-shot alignment", "3–5 long straight-ins; check you stay down and finish straight.", [V("How to shoot a long stop shot (FX Billiards)", "urWaiWeM7xE")]],
-    ["weak", "Light pass at your weakest area", "", []],
-    ["conf", "Confidence shots", "Easy shots you like to make, at match speed, with your full pre-shot routine.", [V("3-step pre-shot routine (Jasmin Ouschan)", "VSHni6W1y6M")]],
-    ["brk", "Break (if the room allows)", "2–3 breaks at 80–90% power; focus on a square hit and a cue ball that stays in the middle.", [V("Break shot technique (Dr. Dave)", "Av2DNdWzziA")]],
-    ["lag", "Lag", "3 lags: aim to stop within a ball width of the head rail.", [V("NO LAG CAN STOP ME FROM WINNING (Slivovich)", "FMjdnBUrvS8")]]],
-  mins: { 10: [2,2,1,1,1,2,1], 20: [3,4,3,3,2,3,2], 30: [5,5,4,5,4,4,3] }
-};
 function warmSteps(len, variant, p){
   const A = areaStats(p); const wk = Object.entries(A).sort((a, b) => b[1].gap - a[1].gap)[0];
   if (variant === "none") return [
@@ -2223,10 +2617,7 @@ function warmSteps(len, variant, p){
   return st.map((s) => s.slice(0, 4));
 }
 
-// ---------- Ratings cards (no APA) ----------
-const CSI = [[721,9999,"A++","10"],[650,720,"A+","9"],[600,649,"A","9"],[550,599,"A−","8"],[500,549,"B+","8"],[450,499,"B","7"],[400,449,"B−","6"],[350,399,"C+","5"],[300,349,"C","4"],[250,299,"D+","3"],[0,249,"D","2"]];
 const csiRow = (f) => CSI.find((r) => f >= r[0] && f <= r[1]);
-const UPLSTART = [[0,300,300],[301,350,350],[351,400,400],[401,450,450],[451,515,500],[516,550,550],[551,615,600],[616,650,650],[651,9999,700]];
 function ratings(f){
   const bu = buRow(f), c = csiRow(f), u = UPLSTART.find((r) => f >= r[0] && f <= r[1]);
   const napa = (+c[3]) * 10, tap = Math.max(2, Math.min(7, Math.round(napa / 10 - 2)));
@@ -2419,6 +2810,7 @@ function A_ui($, esc, url, vbtns, save, st, rerender){
     h += `<details ${sel==="all"?"open":""}><summary>Your areas, weakest first</summary><div class="inner"><table><tr><th>Area</th><th>Score</th><th>Your level</th><th>Next level</th></tr>${rows.map(([k, s]) => `<tr><td>${esc(s.name)}</td><td>${s.score == null ? "—" : s.score}</td><td>${s.exp}</td><td>${s.tgt}</td></tr>`).join("")}</table>`;
     if (A.aimR && A.aimL && A.aimR.score != null && A.aimL.score != null) h += `<div class="meta">Right vs left cuts: ${A.aimR.score} vs ${A.aimL.score} (${A.aimR.score < A.aimL.score ? "right side weaker" : A.aimR.score > A.aimL.score ? "left side weaker" : "even"}).</div>`;
     h += `<div class="meta">"—" means not tested yet. Tests due for a retest are marked ⏰ below.</div></div></details>`;
+    if (window.TestProgress) h += TestProgress.html();
     const pl = Lg("pt_aplan", null), due = pl && pl.retest ? pl.retest : [];
     const tlist = TESTS.filter((t) => (!t.optional || p.jm) && (sel === "all" || t.area === sel));
     if (focus && focus.length && sel === "all") tlist.sort((a, b) => (focus.indexOf(a.id) < 0 ? 99 : focus.indexOf(a.id)) - (focus.indexOf(b.id) < 0 ? 99 : focus.indexOf(b.id)));
@@ -2429,8 +2821,9 @@ function A_ui($, esc, url, vbtns, save, st, rerender){
       h += `<div class="card${focus && focus.includes(t.id) ? " test-focus" : ""}" id="test-${t.id}"><div class="t">${due.includes(t.id) ? "⏰ " : ""}${focus && focus.includes(t.id) ? "⭐ " : ""}${esc(t.name)}</div><div class="meta">${esc(t.area ? AREAS[t.area] : "Overall")} · max ${t.max} · <span class="pill ${t.basis}">${BASIS[t.basis]}</span></div>
       <div class="desc">${esc(t.how)}</div>
       <div class="meta">At your level expect about ${b}/100 (raw ≈ ${Math.round(bench(t, f) * 10) / 10}); next level ≈ ${bn}/100.</div>
-      ${l ? `<div class="meta">Latest: ${l.raw}/${t.max} = <b>${norm(t, l.raw)}/100</b> on ${esc(l.d)}${hist.length > 1 ? " · last " + hist.length + ": " + hist.map((x) => norm(t, x.raw)).join(", ") : ""}${ra ? " · retest around " + ra : ""}</div>` : `<div class="meta">Not tested yet.</div>`}
-      <div class="row"><input type="number" min="0" max="${t.max}" step="${t.max >= 100 ? 1 : 0.5}" placeholder="Score (0–${t.max})" data-tin="${t.id}"><button class="btn" data-tsave="${t.id}">Save score</button></div>
+      ${l ? `<div class="meta">Latest: ${l.raw}/${t.max} = <b>${norm(t, l.raw)}/100</b> on ${esc(l.d)}${l.taps && l.taps.length ? " · " + (window.TestCounter ? TestCounter.fmtHist(l.taps) : l.taps.length + " taps") : ""}${hist.length > 1 ? " · last " + hist.length + ": " + hist.map((x) => norm(t, x.raw)).join(", ") : ""}${ra ? " · retest around " + ra : ""}</div>` : `<div class="meta">Not tested yet.</div>`}
+      ${window.TestCounter ? TestCounter.html(t, esc) : ""}
+      <details class="tally-manual"><summary>Enter a score instead</summary><div class="inner"><div class="row"><input type="number" min="0" max="${t.max}" step="${t.max >= 100 ? 1 : 0.5}" placeholder="Score (0–${t.max})" data-tin="${t.id}"><button class="btn" data-tsave="${t.id}">Save score</button></div></div></details>
       <div class="vids">${srcBtns(t.src)}</div>${vb(t.vids)}</div>`;
     });
     h += `<div class="callout">Also useful but not scored here: the <a href="${esc(url("/faq/drill/fargo/"))}" target="_blank" rel="noopener">Fargo rating drill (Mike Page)</a> and the full <a href="${BU}/testing/exams/" target="_blank" rel="noopener">BU exam set</a>.</div>`;
@@ -2438,13 +2831,16 @@ function A_ui($, esc, url, vbtns, save, st, rerender){
     $("#t_prof").onclick = (e) => { e.preventDefault(); st.view = "prof"; save(); rerender(); };
     const tb = $("#t_build"); if (tb) tb.onclick = () => { Sg("pt_aplan", generate(prof(), Lg("pt_aplan", null))); try { const d = JSON.parse(localStorage.getItem("pt_dayprompt") || "{}") || {}; d.date = new Date().toISOString().slice(0, 10); d.action = "tested"; d.useAdaptive = true; localStorage.setItem("pt_dayprompt", JSON.stringify(d)); } catch (e) {} st.dayTests = null; st.view = "today"; save(); rerender(); };
     const ta = $("#t_all"); if (ta) ta.onclick = () => { st.dayTests = null; renderTests(); };
+    const afterSave = (id) => { renderTests(); const c = document.getElementById("test-" + id); if (c) c.scrollIntoView({ block: "center" }); };
     document.querySelectorAll("[data-tsave]").forEach((b) => b.onclick = () => {
       const id = b.dataset.tsave, t = TESTS.find((x) => x.id === id), inp = document.querySelector(`[data-tin="${id}"]`), v = parseFloat(inp.value);
       if (isNaN(v) || v < 0 || v > t.max) { inp.focus(); inp.style.borderColor = "#d55"; return; }
-      const s = scores(); (s[id] = s[id] || []).push({ d: new Date().toISOString().slice(0, 10), raw: v }); Sg("pt_tests", s);
-      Sg("pt_aplan", generate(prof(), Lg("pt_aplan", null)));
-      renderTests(); const c = document.getElementById("test-" + id); if (c) c.scrollIntoView();
+      const extra = (window.TestCounter && TestCounter.take) ? TestCounter.take(id) : null;
+      if (!saveTestScore(id, v, extra)) return;
+      afterSave(id);
     });
+    if (window.TestCounter && TestCounter.wire) TestCounter.wire(document.getElementById("main"), { refresh: afterSave });
+    if (window.TestProgress && TestProgress.wire) TestProgress.wire(document.getElementById("main"), renderTests);
   }
   function planHTML(pl, interactive){
     return pl.days.map((d, di) => `<div class="card"><div class="t">${esc(d.day)}</div>${d.blocks.map((b, bi) => `<div class="block ${b.lock ? "locked" : ""}"><div style="flex:1"><div class="t">${esc(b.range)} ${esc(b.t)}${b.lock ? " 🔒" : ""}</div><div class="muted">${esc(b.txt)}</div>${b.why ? `<div class="why">Why: ${esc(b.why)}</div>` : ""}${vb(b.vids)}</div>${interactive && (b.kind === "focus" || b.kind === "fun" || b.kind === "retest") ? `<button class="btn ghost lockb" data-lk="${di}:${bi}" aria-label="Lock">${b.lock ? "Unlock" : "Lock"}</button>` : ""}</div>`).join("")}</div>`).join("");
@@ -2492,7 +2888,753 @@ function A_ui($, esc, url, vbtns, save, st, rerender){
   }
   return { renderProfile, renderTests, renderAPlan, renderWarm, renderRatings, todayAdaptive, stopT };
 }
-window.Adaptive = { TESTS, AREAS, BUCHART, generate, areaStats, prof, DEFPROF, NEWPROF, ratings, warmSteps, ui: A_ui, fOf, bench, norm, AV, GAMEV, WU, hasSavedRating, skillFargo, skillLabel, usefulTests, ratingCardHTML, wireRatingCard, ratingSummary, saveRatingFromCard, FARGO_LOOKUP, getPlan };
+window.Adaptive = { TESTS, AREAS, BUCHART, generate, areaStats, prof, DEFPROF, NEWPROF, ratings, warmSteps, ui: A_ui, fOf, bench, norm, AV, GAMEV, WU, hasSavedRating, skillFargo, skillLabel, usefulTests, ratingCardHTML, wireRatingCard, ratingSummary, saveRatingFromCard, saveTestScore, FARGO_LOOKUP, getPlan, scores, latest };
+})();
+
+</script>
+<script>
+// Tap make/miss counter for Skill Tests. Mid-test state in localStorage; final score
+// is saved through Adaptive.saveTestScore so the adaptive plan updates the same way as typing a score.
+(function () {
+  const KEY = "pt_tally";
+  const COOL = 240;
+  const PROG = { f1r: 1, f1l: 1, f2: 1, f3: 1, f4: 1, f5: 1 };
+  const MAKES = { f6: 1, stk: 1, spd: 1, bk10: 1, lng: 1, s7: 1, s6: 1, s9: 1, s5: 1 };
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+
+  const ldAll = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } };
+  const svAll = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
+  const load = (id) => { const r = ldAll()[id]; return r && Array.isArray(r.taps) ? r : { taps: [] }; };
+  const save = (id, taps) => {
+    const all = ldAll();
+    if (!taps || !taps.length) delete all[id];
+    else all[id] = { taps: taps, at: Date.now() };
+    svAll(all);
+  };
+  const clear = (id) => { const all = ldAll(); delete all[id]; svAll(all); };
+  const idsInProgress = () => Object.keys(ldAll()).filter((id) => (ldAll()[id].taps || []).length);
+
+  function spec(t) {
+    if (!t) return null;
+    if (PROG[t.id]) return { attempts: 10, mode: "progressive", autoScore: true };
+    if (t.id === "colr" || t.id === "coll") return { attempts: 8, mode: "points", pts: 5, autoScore: true };
+    if (t.id === "bu6") return { attempts: 40, mode: "points", pts: 2.5, autoScore: true };
+    if (t.id === "prs") return { attempts: 10, mode: "streak", autoScore: true };
+    if (MAKES[t.id]) return { attempts: t.max, mode: "makes", pts: 1, autoScore: true };
+    return { attempts: 0, mode: "makes", pts: 1, autoScore: false };
+  }
+
+  function progressive(taps) {
+    let pos = 4, bonus = 0;
+    (taps || []).forEach((x) => {
+      if (x === "M") { if (pos === 7) bonus++; else pos++; }
+      else if (pos > 1) pos--;
+    });
+    return { pos: pos, bonus: bonus, raw: Math.min(10, pos + bonus) };
+  }
+
+  function streaks(taps) {
+    let cur = 0, best = 0;
+    (taps || []).forEach((x) => { if (x === "M") { cur++; if (cur > best) best = cur; } else cur = 0; });
+    return { current: cur, best: best };
+  }
+
+  function madeOf(taps) { return (taps || []).filter((x) => x === "M").length; }
+
+  function scoreOf(t, taps) {
+    const sp = spec(t);
+    const n = (taps || []).length, made = madeOf(taps), st = streaks(taps);
+    let raw = made;
+    if (sp.mode === "progressive") raw = progressive(taps).raw;
+    else if (sp.mode === "points") raw = made * (sp.pts || 1);
+    else if (sp.mode === "streak") raw = st.best;
+    else raw = made * (sp.pts || 1);
+    if (raw > t.max) raw = t.max;
+    if (raw < 0) raw = 0;
+    return { raw: raw, made: made, attempts: n, streak: st.best, current: st.current, sp: sp };
+  }
+
+  function fmtHist(taps) {
+    return (taps || []).map((x) => x === "M" ? "✓" : "✗").join(" ");
+  }
+
+  function extraOf(t, taps) {
+    const s = scoreOf(t, taps);
+    return { taps: taps.slice(), made: s.made, attempts: s.attempts, streak: s.streak };
+  }
+
+  // ---- wake lock (fail silently) ----
+  let WL = null;
+  const lockOn = async () => {
+    if (!("wakeLock" in navigator) || WL || document.hidden) return;
+    try {
+      WL = await navigator.wakeLock.request("screen");
+      WL.addEventListener("release", () => { WL = null; });
+    } catch (e) { WL = null; }
+  };
+  const lockOff = async () => { try { if (WL) await WL.release(); } catch (e) {} WL = null; };
+  function pinHead() {
+    const h = document.querySelector("header");
+    const px = h ? Math.round(h.getBoundingClientRect().height) : 0;
+    document.documentElement.style.setProperty("--tests-head-h", px + "px");
+  }
+  function syncWake() {
+    const active = idsInProgress().length && window.PT_curView && PT_curView() === "tests";
+    if (active) lockOn(); else lockOff();
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) syncWake(); });
+  window.addEventListener("hashchange", syncWake);
+  window.addEventListener("resize", pinHead);
+
+  function buzz(kind) {
+    try {
+      if (!navigator.vibrate) return;
+      navigator.vibrate(kind === "miss" ? 18 : kind === "undo" ? 8 : 12);
+    } catch (e) {}
+  }
+
+  function html(t, esc) {
+    if (!t) return "";
+    return `<div class="tally" data-tally="${esc(t.id)}">
+      <div class="tally-btns">
+        <button type="button" class="tally-make" data-tally-act="make">MAKE</button>
+        <button type="button" class="tally-miss" data-tally-act="miss">MISS</button>
+      </div>
+      <div class="tally-stat" data-tally-stat aria-live="polite"></div>
+      <div class="meta tally-sub" data-tally-sub></div>
+      <div class="tally-hist" data-tally-hist aria-label="Attempt history"></div>
+      <div class="row tally-acts">
+        <button type="button" class="btn ghost" data-tally-act="undo">Undo</button>
+        <button type="button" class="btn ghost" data-tally-act="reset">Reset</button>
+        <button type="button" class="btn" data-tally-act="save">Save</button>
+      </div>
+      <div class="tally-done" hidden data-tally-done>
+        <div class="t" data-tally-done-msg></div>
+        <div class="row" style="margin-top:8px">
+          <button type="button" class="btn" data-tally-act="confirm">Save this score</button>
+          <button type="button" class="btn ghost" data-tally-act="keep">Not yet</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function statText(t, taps) {
+    const s = scoreOf(t, taps), n = taps.length, left = s.sp.attempts ? Math.max(0, s.sp.attempts - n) : null;
+    const pct = n ? Math.round(s.made / n * 100) : 0;
+    let main = n ? `Made ${s.made} / ${n}` : "No shots yet — tap MAKE or MISS after each attempt.";
+    if (n) main += ` · ${pct}%`;
+    if (left != null) main += n ? (left ? ` · ${left} left` : " · done") : ` · ${s.sp.attempts} attempts`;
+    let sub = "";
+    if (s.sp.mode === "progressive") {
+      const p = progressive(taps);
+      sub = n ? `Position ${p.pos} of 7${p.bonus ? " · " + p.bonus + " bonus at 7" : ""} · running score ${p.raw} / ${t.max}.` : "Progressive: start at position 4. A make moves you up, a miss down. Score is the final position plus a bonus for each make at 7.";
+    } else if (s.sp.mode === "points") {
+      sub = n ? `Score ${s.raw} / ${t.max} (${s.sp.pts} point${s.sp.pts === 1 ? "" : "s"} per make).` : `${s.sp.attempts} shots, ${s.sp.pts} point${s.sp.pts === 1 ? "" : "s"} per make, ${t.max} max.`;
+    } else if (s.sp.mode === "streak") {
+      sub = n ? `Current streak ${s.current} · best ${s.streak}. Score is your longest run of makes (${s.streak} / ${t.max}).` : "Score is your longest run of makes in these 10 shots.";
+    } else if (s.sp.autoScore) {
+      sub = n ? `Score ${s.raw} / ${t.max}.` : `1 point per make, ${s.sp.attempts} shots, ${t.max} max.`;
+    } else {
+      sub = "This test's official score may not be a simple make count. Use the counter as a log, then enter the score below.";
+    }
+    if (n && (s.sp.mode === "makes" || s.sp.mode === "points" || s.sp.mode === "progressive")) {
+      if (s.current) sub += (sub ? " · " : "") + `Streak ${s.current}` + (s.streak && s.streak !== s.current ? ` (best ${s.streak})` : "");
+      else if (s.streak) sub += (sub ? " · " : "") + `Best streak ${s.streak}`;
+    }
+    return { main: main, sub: sub };
+  }
+
+  function doneMsg(t, taps) {
+    const s = scoreOf(t, taps);
+    if (s.sp.mode === "progressive") {
+      const p = progressive(taps);
+      return `Finished ${taps.length} shots. Ended at position ${p.pos}${p.bonus ? " with " + p.bonus + " bonus at 7" : ""}. Save ${s.raw} / ${t.max}?`;
+    }
+    if (s.sp.mode === "streak") return `Finished ${taps.length} shots. Longest streak ${s.streak}. Save ${s.raw} / ${t.max}?`;
+    const pct = taps.length ? Math.round(s.made / taps.length * 100) : 0;
+    return `Finished ${taps.length} shots: ${s.made} made (${pct}%). Save ${s.raw} / ${t.max}?`;
+  }
+
+  let lastTap = 0;
+
+  function paint(el, t) {
+    if (!el || !t) return;
+    const taps = load(t.id).taps;
+    const s = scoreOf(t, taps);
+    const st = statText(t, taps);
+    const stat = $("[data-tally-stat]", el);
+    const sub = $("[data-tally-sub]", el);
+    const hist = $("[data-tally-hist]", el);
+    const done = $("[data-tally-done]", el);
+    const dmsg = $("[data-tally-done-msg]", el);
+    const saveBtn = $("[data-tally-act='save']", el);
+    const undoBtn = $("[data-tally-act='undo']", el);
+    const makeBtn = $("[data-tally-act='make']", el);
+    const missBtn = $("[data-tally-act='miss']", el);
+    if (stat) stat.textContent = st.main;
+    if (sub) sub.textContent = st.sub;
+    if (hist) hist.textContent = taps.length ? fmtHist(taps) : "";
+    const atEnd = s.sp.autoScore && s.sp.attempts && taps.length >= s.sp.attempts;
+    if (done) done.hidden = !atEnd;
+    if (dmsg && atEnd) dmsg.textContent = doneMsg(t, taps);
+    if (saveBtn) {
+      saveBtn.disabled = !taps.length;
+      saveBtn.textContent = s.sp.autoScore && taps.length ? "Save " + s.raw + "/" + t.max : "Fill in score";
+    }
+    if (undoBtn) undoBtn.disabled = !taps.length;
+    const lockTap = atEnd;
+    if (makeBtn) makeBtn.disabled = lockTap;
+    if (missBtn) missBtn.disabled = lockTap;
+    el.classList.toggle("tally-on", !!taps.length);
+    el.classList.toggle("tally-end", atEnd);
+  }
+
+  function testById(id) {
+    const T = (window.Adaptive && Adaptive.TESTS) || [];
+    return T.find((x) => x.id === id);
+  }
+
+  function commit(id, taps, el) {
+    const t = testById(id);
+    if (!t) return;
+    const s = scoreOf(t, taps);
+    if (!s.sp.autoScore) {
+      const inp = document.querySelector(`[data-tin="${id}"]`);
+      const det = inp && inp.closest("details");
+      if (det) det.open = true;
+      if (inp && s.made <= t.max) { inp.value = s.raw; inp.focus(); }
+      return;
+    }
+    if (!window.Adaptive || !Adaptive.saveTestScore) return;
+    if (!Adaptive.saveTestScore(id, s.raw, extraOf(t, taps))) return;
+    clear(id);
+    syncWake();
+    if (typeof commit.refresh === "function") commit.refresh(id);
+  }
+
+  function act(id, kind, el) {
+    const t = testById(id);
+    if (!t) return;
+    let taps = load(id).taps.slice();
+    const s0 = scoreOf(t, taps);
+    if (kind === "make" || kind === "miss") {
+      if (s0.sp.autoScore && s0.sp.attempts && taps.length >= s0.sp.attempts) return;
+      const now = Date.now();
+      if (now - lastTap < COOL) return;
+      lastTap = now;
+      taps.push(kind === "make" ? "M" : "X");
+      save(id, taps);
+      buzz(kind);
+      paint(el, t);
+      syncWake();
+      return;
+    }
+    if (kind === "undo") {
+      if (!taps.length) return;
+      taps.pop();
+      save(id, taps);
+      buzz("undo");
+      paint(el, t);
+      syncWake();
+      return;
+    }
+    if (kind === "reset") {
+      if (!taps.length) return;
+      if (!confirm("Reset the make/miss count for this test? The shots you've already tapped will be cleared.")) return;
+      clear(id);
+      paint(el, t);
+      syncWake();
+      return;
+    }
+    if (kind === "keep") {
+      const done = $("[data-tally-done]", el);
+      if (done) done.hidden = true;
+      return;
+    }
+    if (kind === "save" || kind === "confirm") {
+      if (!taps.length) return;
+      if (kind === "save" && s0.sp.autoScore && s0.sp.attempts && taps.length < s0.sp.attempts) {
+        if (!confirm("You've logged " + taps.length + " of " + s0.sp.attempts + " shots. Save a score of " + s0.raw + " / " + t.max + " now?")) return;
+      }
+      commit(id, taps, el);
+    }
+  }
+
+  function wire(root, opts) {
+    opts = opts || {};
+    if (opts.refresh) commit.refresh = opts.refresh;
+    const box = root || document;
+    pinHead();
+    $$("[data-tally]", box).forEach((el) => {
+      const t = testById(el.dataset.tally);
+      if (!t) return;
+      paint(el, t);
+      el.onclick = (e) => {
+        const b = e.target.closest("[data-tally-act]");
+        if (!b || b.disabled) return;
+        act(el.dataset.tally, b.dataset.tallyAct, el);
+      };
+    });
+    syncWake();
+  }
+
+  function take(id) {
+    const t = testById(id);
+    const taps = load(id).taps;
+    if (!t || !taps.length) return null;
+    const ex = extraOf(t, taps);
+    clear(id);
+    syncWake();
+    return ex;
+  }
+
+  window.TestCounter = { KEY, spec, scoreOf, progressive, streaks, load, save, clear, html, wire, take, idsInProgress, fmtHist, syncWake };
+})();
+
+</script>
+<script>
+// Progress charts for Skill Tests: make % over time, streaks, recent sessions. Offline, no libraries.
+(function () {
+  const SELK = "pt_prog_sel";
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = window.RW.esc; // shared helper (shared/util.js)
+  const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+  const SS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+  function tests(){ return (window.Adaptive && Adaptive.TESTS) || []; }
+  function testById(id){ return tests().find((t) => t.id === id); }
+  function shortName(t, id){ return t ? t.name.replace(", set up as a ", " ").split(" (")[0] : (id || ""); }
+  function norm(t, raw){ if (window.Adaptive && Adaptive.norm) return Adaptive.norm(t, raw); return t && t.max ? Math.max(0, Math.min(100, Math.round(raw / t.max * 100))) : 0; }
+  function scores(){ return (window.Adaptive && Adaptive.scores) ? Adaptive.scores() : LS("pt_tests", {}); }
+
+  function endingStreak(taps){
+    let n = 0;
+    if (!taps) return 0;
+    for (let i = taps.length - 1; i >= 0 && taps[i] === "M"; i--) n++;
+    return n;
+  }
+  function bestStreak(taps){
+    let cur = 0, best = 0;
+    (taps || []).forEach((x) => { if (x === "M") { cur++; if (cur > best) best = cur; } else cur = 0; });
+    return best;
+  }
+
+  function sessions(filterId){
+    const sc = scores(), out = [];
+    Object.keys(sc).forEach((id) => {
+      if (filterId && filterId !== "all" && id !== filterId) return;
+      const t = testById(id);
+      (sc[id] || []).forEach((r, i) => {
+        const taps = r.taps && r.taps.length ? r.taps : null;
+        const made = r.made != null ? r.made : (taps ? taps.filter((x) => x === "M").length : null);
+        const attempts = r.attempts != null ? r.attempts : (taps ? taps.length : null);
+        const pct = attempts ? Math.round(made / attempts * 100) : null;
+        const best = r.streak != null ? r.streak : (taps ? bestStreak(taps) : null);
+        const cur = taps ? endingStreak(taps) : null;
+        out.push({ id, name: shortName(t, id) || id, d: r.d || "", raw: r.raw, score: t ? norm(t, r.raw) : null, made, attempts, pct, best, cur, taps, i });
+      });
+    });
+    out.sort((a, b) => (a.d || "").localeCompare(b.d || "") || a.i - b.i);
+    return out;
+  }
+
+  function statsOf(rows){
+    const withPct = rows.filter((r) => r.pct != null);
+    const withScore = rows.filter((r) => r.score != null);
+    const withStreak = rows.filter((r) => r.best != null);
+    const last = rows[rows.length - 1];
+    const lastTaps = [...rows].reverse().find((r) => r.cur != null);
+    return {
+      n: rows.length,
+      hasPct: withPct.length > 0,
+      lastPct: last && last.pct != null ? last.pct : null,
+      lastScore: last && last.score != null ? last.score : null,
+      avgPct: withPct.length ? Math.round(withPct.reduce((s, r) => s + r.pct, 0) / withPct.length) : null,
+      bestStreak: withStreak.length ? Math.max.apply(null, withStreak.map((r) => r.best || 0)) : null,
+      currentStreak: lastTaps ? lastTaps.cur : null,
+      lastName: last ? last.name : "",
+      lastDate: last ? last.d : ""
+    };
+  }
+
+  function chartSeries(rows, key){
+    // one point per session; same-day sessions stay as separate points in order
+    return rows.filter((r) => r[key] != null).map((r) => ({ x: r.d, y: r[key], label: r.name }));
+  }
+
+  function svgChart(pts, ylabel){
+    if (!pts.length) return "";
+    const W = 320, H = 140, padL = 28, padR = 8, padT = 10, padB = 22;
+    const iw = W - padL - padR, ih = H - padT - padB;
+    const ys = pts.map((p) => p.y);
+    let ymin = 0, ymax = 100;
+    if (ys.length && Math.max.apply(null, ys) <= 10 && Math.min.apply(null, ys) >= 0) { ymax = 10; }
+    const xOf = (i) => padL + (pts.length === 1 ? iw / 2 : i * iw / (pts.length - 1));
+    const yOf = (v) => padT + ih - ((v - ymin) / (ymax - ymin || 1)) * ih;
+    const acc = "var(--accent)", line = "var(--line)", sub = "var(--sub)", text = "var(--text)";
+    let s = `<svg class="prog-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ylabel)} over ${pts.length} session${pts.length === 1 ? "" : "s"}">`;
+    [0, 50, 100].forEach((g) => {
+      const y = yOf(ymax === 10 ? g / 10 : g);
+      if (ymax === 10 && g === 50) return;
+      const lab = ymax === 10 ? (g === 100 ? "10" : "0") : String(g);
+      if (g === 50 && ymax !== 10 || g === 0 || g === 100) {
+        s += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${line}" stroke-width="1"/>`;
+        s += `<text x="${padL - 4}" y="${y + 3}" text-anchor="end" font-size="9" fill="${sub}">${lab}</text>`;
+      }
+    });
+    const d = pts.map((p, i) => (i ? "L" : "M") + xOf(i).toFixed(1) + " " + yOf(p.y).toFixed(1)).join(" ");
+    s += `<path d="${d}" fill="none" stroke="${acc}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    pts.forEach((p, i) => {
+      s += `<circle cx="${xOf(i).toFixed(1)}" cy="${yOf(p.y).toFixed(1)}" r="3.2" fill="${acc}"/>`;
+    });
+    const ticks = pts.length === 1 ? [0] : pts.length === 2 ? [0, 1] : [0, Math.round((pts.length - 1) / 2), pts.length - 1];
+    const seen = {};
+    ticks.forEach((i) => {
+      const lab = fmtDate(pts[i].x);
+      if (seen[lab] && i !== 0 && i !== pts.length - 1) return;
+      seen[lab] = 1;
+      const anchor = i === 0 ? "start" : i === pts.length - 1 ? "end" : "middle";
+      s += `<text x="${xOf(i).toFixed(1)}" y="${H - 6}" text-anchor="${anchor}" font-size="9" fill="${sub}">${esc(lab)}</text>`;
+    });
+    s += `</svg>`;
+    return s;
+  }
+
+  function fmtDate(d){
+    if (!d) return "";
+    const p = String(d).split("-");
+    if (p.length === 3) return (+p[1]) + "/" + (+p[2]);
+    return d;
+  }
+
+  function selOf(){ const v = LS(SELK, "all"); return v || "all"; }
+
+  function inner(filterId, mode){
+    const allIds = {};
+    sessions(null).forEach((r) => { allIds[r.id] = r.name; });
+    const ids = Object.keys(allIds).sort((a, b) => allIds[a].localeCompare(allIds[b]));
+    const rows = sessions(filterId === "all" ? null : filterId);
+    const st = statsOf(rows);
+    mode = mode || (st.hasPct ? "pct" : "score");
+    if (mode === "pct" && !st.hasPct) mode = "score";
+    let h = `<div class="t">Progress</div>`;
+    if (!rows.length){
+      h += `<div class="meta">Save a test score, or log makes and misses with the counter, to see make percentage, streaks and recent sessions here.</div>`;
+      return h;
+    }
+    h += `<div class="row prog-tools"><select id="prog-sel" aria-label="Progress test">${`<option value="all"${filterId === "all" ? " selected" : ""}>All tests</option>`}${ids.map((id) => `<option value="${esc(id)}"${id === filterId ? " selected" : ""}>${esc(allIds[id])}</option>`).join("")}</select>`;
+    if (st.hasPct) h += `<div class="chips prog-mode">${[["pct", "Make %"], ["score", "Score"]].map(([k, l]) => `<button type="button" class="chip${mode === k ? " on" : ""}" data-prog-mode="${k}">${l}</button>`).join("")}</div>`;
+    h += `</div>`;
+    const bits = [];
+    bits.push(`${st.n} session${st.n === 1 ? "" : "s"}`);
+    if (st.lastPct != null) bits.push(`latest make ${st.lastPct}%`);
+    else if (st.lastScore != null) bits.push(`latest ${st.lastScore}/100`);
+    if (st.avgPct != null && st.n > 1) bits.push(`avg ${st.avgPct}%`);
+    if (st.bestStreak != null) bits.push(`best streak ${st.bestStreak}`);
+    if (st.currentStreak != null) bits.push(`current streak ${st.currentStreak}`);
+    h += `<div class="prog-stats">${bits.map((b) => `<span>${esc(b)}</span>`).join("")}</div>`;
+    const key = mode === "pct" ? "pct" : "score";
+    const pts = chartSeries(rows, key);
+    const ylabel = mode === "pct" ? "Make percentage" : "Score (0–100)";
+    if (pts.length) h += `<div class="prog-chart">${svgChart(pts, ylabel)}</div>`;
+    else h += `<div class="meta">No ${mode === "pct" ? "make/miss" : "score"} points to chart yet.</div>`;
+    const recent = rows.slice().reverse().slice(0, 8);
+    h += `<div class="t" style="margin-top:8px">Recent sessions</div>`;
+    h += `<ul class="prog-list">${recent.map((r) => {
+      let line = `${fmtDate(r.d)} · ${esc(r.name)}`;
+      if (r.attempts) line += ` · ${r.made}/${r.attempts} (${r.pct}%)`;
+      else if (r.score != null) line += ` · ${r.score}/100`;
+      if (r.best != null) line += ` · streak ${r.best}`;
+      return `<li>${line}</li>`;
+    }).join("")}</ul>`;
+    return h;
+  }
+
+  function html(){
+    return `<div class="card" id="prog">${inner(selOf())}</div>`;
+  }
+
+  function wire(root, redraw){
+    const box = root || document;
+    const sel = $("#prog-sel", box);
+    if (sel) sel.onchange = () => {
+      SS(SELK, sel.value || "all");
+      const card = $("#prog", box);
+      if (card) { card.innerHTML = inner(sel.value); wire(box, redraw); }
+    };
+    box.querySelectorAll("[data-prog-mode]").forEach((b) => b.onclick = () => {
+      const card = $("#prog", box);
+      if (card) { card.innerHTML = inner(selOf(), b.dataset.progMode); wire(box, redraw); }
+    });
+  }
+
+  window.TestProgress = { html, wire, sessions, statsOf };
+})();
+
+</script>
+<script>
+// Backup & restore: export all pt_* (and poolTrainer.*) localStorage, plus IndexedDB if any, to a JSON file.
+(function () {
+  const KIND = "road-warrior-backup";
+  const APP = "The Road Warrior";
+  const VER = 1;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = window.RW.esc; // shared helper (shared/util.js)
+
+  function keepKey(k){
+    return !!(k && (k.indexOf("pt_") === 0 || k.indexOf("poolTrainer.") === 0));
+  }
+  function parseMaybe(s){
+    try { return JSON.parse(s); } catch (e) { return s; }
+  }
+  function stringify(v){
+    return typeof v === "string" ? v : JSON.stringify(v);
+  }
+
+  function collectLS(){
+    const out = {};
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (!keepKey(k)) continue;
+      out[k] = parseMaybe(localStorage.getItem(k));
+    }
+    return out;
+  }
+
+  async function collectIDB(){
+    const out = {};
+    if (!window.indexedDB || !indexedDB.databases) return out;
+    let dbs = [];
+    try { dbs = await indexedDB.databases(); } catch (e) { return out; }
+    for (const info of dbs || []){
+      if (!info || !info.name) continue;
+      try {
+        out[info.name] = await dumpDB(info.name, info.version);
+      } catch (e) { out[info.name] = { error: "Could not read this database." }; }
+    }
+    return out;
+  }
+  function dumpDB(name, version){
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(name, version);
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const db = req.result;
+        const names = [...db.objectStoreNames];
+        if (!names.length){ db.close(); return resolve({ stores: {} }); }
+        const tx = db.transaction(names, "readonly");
+        const stores = {};
+        let left = names.length;
+        names.forEach((sn) => {
+          const st = tx.objectStore(sn);
+          const rec = { keyPath: st.keyPath, autoIncrement: !!st.autoIncrement, items: [] };
+          const r = st.openCursor();
+          r.onsuccess = (e) => {
+            const c = e.target.result;
+            if (c){ rec.items.push({ key: c.key, value: c.value }); c.continue(); }
+            else { stores[sn] = rec; if (--left === 0){ db.close(); resolve({ stores }); } }
+          };
+          r.onerror = () => reject(r.error);
+        });
+      };
+    });
+  }
+
+  async function build(){
+    const local = collectLS();
+    const idb = await collectIDB();
+    return {
+      app: APP,
+      kind: KIND,
+      version: VER,
+      exported: new Date().toISOString(),
+      localStorage: local,
+      indexedDB: idb
+    };
+  }
+
+  function countOf(ls){
+    const n = (a) => Array.isArray(a) ? a.length : 0;
+    const tests = ls.pt_tests && typeof ls.pt_tests === "object" ? Object.keys(ls.pt_tests).reduce((s, id) => s + n(ls.pt_tests[id]), 0) : 0;
+    const testers = ls.pt_tests && typeof ls.pt_tests === "object" ? Object.keys(ls.pt_tests).length : 0;
+    return {
+      keys: Object.keys(ls).length,
+      tests, testers,
+      layouts: n(ls.pt_layouts),
+      captures: n(ls.pt_tc_layouts),
+      setups: n(ls.pt_tc_setups),
+      history: n(ls.pt_thist),
+      drills: n(ls.pt_drills),
+      profile: !!(ls.pt_profile && (ls.pt_profile.fargo || ls.pt_profile.self || ls.pt_profile.useFargo != null)),
+      plan: !!(ls.pt_aplan && ls.pt_aplan.days)
+    };
+  }
+
+  function summaryHTML(data, label){
+    const ls = data.localStorage || {};
+    const c = countOf(ls);
+    const when = data.exported ? new Date(data.exported) : null;
+    const whenTxt = when && !isNaN(when) ? when.toLocaleString() : "unknown date";
+    const bits = [];
+    bits.push(`${c.keys} data key${c.keys === 1 ? "" : "s"}`);
+    if (c.tests) bits.push(`${c.tests} test session${c.tests === 1 ? "" : "s"} (${c.testers} test${c.testers === 1 ? "" : "s"})`);
+    if (c.layouts) bits.push(`${c.layouts} Shot Lab layout${c.layouts === 1 ? "" : "s"}`);
+    if (c.drills) bits.push(`${c.drills} saved drill${c.drills === 1 ? "" : "s"}`);
+    if (c.captures) bits.push(`${c.captures} table capture${c.captures === 1 ? "" : "s"}`);
+    if (c.setups) bits.push(`${c.setups} camera setup${c.setups === 1 ? "" : "s"}`);
+    if (c.history) bits.push(`${c.history} tournament histor${c.history === 1 ? "y" : "ies"}`);
+    if (c.profile) bits.push("profile");
+    if (c.plan) bits.push("adaptive plan");
+    const idbN = data.indexedDB ? Object.keys(data.indexedDB).length : 0;
+    if (idbN) bits.push(`${idbN} IndexedDB database${idbN === 1 ? "" : "s"}`);
+    return `<div class="bk-sum"><div class="t">${esc(label || "Backup")}</div><div class="meta">Exported ${esc(whenTxt)} · format v${esc(data.version || "?")}</div><ul class="bk-list">${bits.map((b) => `<li>${esc(b)}</li>`).join("")}</ul></div>`;
+  }
+
+  function validate(raw){
+    if (!raw || typeof raw !== "object") return "That file is not a valid backup.";
+    if (raw.kind && raw.kind !== KIND) return "That file is not a Road Warrior backup.";
+    if (!raw.kind && raw.app && String(raw.app).indexOf("Road Warrior") < 0) return "That file is not a Road Warrior backup.";
+    if (!raw.localStorage || typeof raw.localStorage !== "object" || Array.isArray(raw.localStorage)) return "That backup has no localStorage data.";
+    const keys = Object.keys(raw.localStorage);
+    if (!keys.length) return "That backup is empty.";
+    if (keys.some((k) => !keepKey(k))) return "That backup contains unexpected keys and was not applied.";
+    if (raw.version != null && (typeof raw.version !== "number" || raw.version > VER + 5)) return "That backup is from a newer format this app doesn't understand yet.";
+    return null;
+  }
+
+  function filename(){
+    const d = new Date();
+    const z = (n) => String(n).padStart(2, "0");
+    return "road-warrior-backup-" + d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + ".json";
+  }
+
+  async function exportBackup(){
+    const data = await build();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const name = filename();
+    const file = new File([blob], name, { type: "application/json" });
+    if (navigator.share && navigator.canShare){
+      try {
+        if (navigator.canShare({ files: [file] })){
+          await navigator.share({ files: [file], title: name, text: APP + " backup" });
+          return "shared";
+        }
+      } catch (e){ if (e && e.name === "AbortError") return "cancelled"; }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = name; a.rel = "noopener";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 8000);
+    return "downloaded";
+  }
+
+  function clearOurs(){
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (keepKey(k)) keys.push(k);
+    }
+    keys.forEach((k) => localStorage.removeItem(k));
+  }
+
+  function mergeArrays(cur, inc){
+    const a = Array.isArray(cur) ? cur.slice() : [];
+    const b = Array.isArray(inc) ? inc : [];
+    const seen = new Set(a.map((x) => JSON.stringify(x)));
+    b.forEach((x) => { const k = JSON.stringify(x); if (!seen.has(k)){ seen.add(k); a.push(x); } });
+    return a;
+  }
+  function mergeTests(cur, inc){
+    const out = cur && typeof cur === "object" && !Array.isArray(cur) ? JSON.parse(JSON.stringify(cur)) : {};
+    Object.keys(inc || {}).forEach((id) => {
+      const add = Array.isArray(inc[id]) ? inc[id] : [];
+      const have = Array.isArray(out[id]) ? out[id] : [];
+      const seen = new Set(have.map((x) => JSON.stringify(x)));
+      const next = have.slice();
+      add.forEach((x) => { const k = JSON.stringify(x); if (!seen.has(k)){ seen.add(k); next.push(x); } });
+      out[id] = next;
+    });
+    return out;
+  }
+
+  const ARRAY_KEYS = { pt_layouts: 1, pt_tc_layouts: 1, pt_tc_setups: 1, pt_thist: 1, pt_drills: 1, pt_money: 1 };
+
+  function apply(data, mode){
+    const inc = data.localStorage || {};
+    if (mode === "replace") clearOurs();
+    const cur = collectLS();
+    Object.keys(inc).forEach((k) => {
+      if (!keepKey(k)) return;
+      let val = inc[k];
+      if (mode === "merge"){
+        if (k === "pt_tests") val = mergeTests(cur[k], inc[k]);
+        else if (ARRAY_KEYS[k]) val = mergeArrays(cur[k], inc[k]);
+        else if (Object.prototype.hasOwnProperty.call(cur, k)) return; // keep existing scalar
+      }
+      localStorage.setItem(k, stringify(val));
+    });
+    return true;
+  }
+
+  let pending = null;
+
+  function render(_, e){
+    const ex = e || esc;
+    $("#title").textContent = "Backup & Restore";
+    $("#headx").innerHTML = "";
+    let h = `<div class="callout">Everything stays on this device until you export it. The file includes test scores, the make/miss history, your profile, plans, Shot Lab layouts, table captures, and other Road Warrior settings. Use it to move to a new phone or to keep a copy.</div>`;
+    h += `<div class="card"><div class="t">Export</div><div class="meta">Creates a JSON file you can save or share (on iPhone, use the share sheet and Save to Files or AirDrop).</div><div class="row"><button type="button" class="btn" id="bk-export">Download backup</button></div><div class="meta" id="bk-expmsg"></div></div>`;
+    h += `<div class="card"><div class="t">Import</div><div class="meta">Choose a backup file, preview what's in it, then merge it with what's already here or replace everything.</div><div class="row"><label class="btn ghost" id="bk-pick">Choose backup file<input type="file" id="bk-file" accept="application/json,.json" style="display:none"></label></div><div id="bk-preview"></div></div>`;
+    $("#main").innerHTML = h;
+    $("#bk-export").onclick = () => {
+      const msg = $("#bk-expmsg");
+      msg.textContent = "Preparing…";
+      exportBackup().then((how) => {
+        msg.textContent = how === "shared" ? "Share sheet opened." : how === "cancelled" ? "Share cancelled." : "Backup file ready. If it didn't download, check your browser's downloads or share the file from the prompt.";
+      }).catch((err) => { msg.textContent = "Couldn't export: " + (err && err.message || err); });
+    };
+    $("#bk-file").onchange = (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      ev.target.value = "";
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onerror = () => { $("#bk-preview").innerHTML = `<div class="bad">Couldn't read that file.</div>`; };
+      reader.onload = () => {
+        let data;
+        try { data = JSON.parse(reader.result); } catch (e) { $("#bk-preview").innerHTML = `<div class="bad">That file isn't valid JSON.</div>`; pending = null; return; }
+        const err = validate(data);
+        if (err){ $("#bk-preview").innerHTML = `<div class="bad">${ex(err)}</div>`; pending = null; return; }
+        pending = data;
+        let ph = summaryHTML(data, "This backup");
+        ph += `<div class="row"><button type="button" class="btn" id="bk-merge">Merge with existing</button><button type="button" class="btn ghost" id="bk-replace">Replace all data</button></div><div class="meta">Merge keeps your current settings and adds any new scores, layouts and other lists from the file. Replace wipes Road Warrior data on this device and loads the file instead.</div>`;
+        $("#bk-preview").innerHTML = ph;
+        $("#bk-merge").onclick = () => goImport("merge");
+        $("#bk-replace").onclick = () => goImport("replace");
+      };
+      reader.readAsText(f);
+    };
+  }
+
+  function goImport(mode){
+    if (!pending) return;
+    const c = countOf(pending.localStorage || {});
+    const msg = mode === "replace"
+      ? "Replace all Road Warrior data on this device with this backup (" + c.keys + " keys, " + c.tests + " test sessions)? This cannot be undone except by importing another backup."
+      : "Merge this backup into the data already on this device (" + c.keys + " keys, " + c.tests + " test sessions)? Existing settings stay; new scores and lists are added.";
+    if (!confirm(msg)) return;
+    try {
+      apply(pending, mode);
+      pending = null;
+      alert("Import complete. The app will reload so everything is up to date.");
+      location.reload();
+    } catch (e){
+      alert("Import failed: " + (e && e.message || e));
+    }
+  }
+
+  window.Backup = { render, build, validate, apply, collectLS, countOf, summaryHTML, exportBackup, KIND };
 })();
 
 </script>
@@ -2507,7 +3649,7 @@ window.Adaptive = { TESTS, AREAS, BUCHART, generate, areaStats, prof, DEFPROF, N
   let S = ld(K, { status: "idle" }), SET = ld(KS, DS);
   const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} };
   const saveSet = () => { try { localStorage.setItem(KS, JSON.stringify(SET)); } catch (e) {} };
-  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const esc = window.RW.esc; // shared helper (shared/util.js)
   const defs = {};
   // stale sessions (older than 8 h) are cleared on load
   if (S.status !== "idle" && S.touched && Date.now() - S.touched > 8 * 3600e3) S = { status: "idle" };
@@ -2662,14 +3804,20 @@ const TOUR_SNAP = [{"id":"hab-s3","name":"HABiT Stop 3 – Outlaws on the Break"
 
 </script>
 <script>
-// Trip cost estimate for the Tournaments tab. VERY APPROXIMATE. Everything runs on the phone; inputs are saved in localStorage.
-(function(){
-const Lg = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
-const Sg = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-// Gas price snapshot: U.S. EIA "Gasoline and Diesel Fuel Update", regular gasoline retail price, week of 2026-11-02 (released 2026-11-03).
-const GAS = { src: "https://www.eia.gov/petroleum/gasdiesel/", srcName: "U.S. EIA Gasoline and Diesel Fuel Update", week: "2026-11-02", released: "2026-11-03",
+// CONFIG FILE: weekly U.S. EIA gas-price snapshot used by Trip Cost. Update the numbers, `week` and `released` each time you refresh them.
+// Source: https://www.eia.gov/petroleum/gasdiesel/ . Loaded BEFORE tripcost.js. Exposes window.GasData.
+window.GasData = { src: "https://www.eia.gov/petroleum/gasdiesel/", srcName: "U.S. EIA Gasoline and Diesel Fuel Update", week: "2026-11-02", released: "2026-11-03",
   padd: { "1A": ["New England (PADD 1A)", 4.145], "1B": ["Central Atlantic (PADD 1B)", 4.232], "1C": ["Lower Atlantic (PADD 1C)", 3.695], "2": ["Midwest (PADD 2)", 4.102], "3": ["Gulf Coast (PADD 3)", 3.636], "4": ["Rocky Mountain (PADD 4)", 4.213], "5": ["West Coast less California", 4.771] },
   state: { CA: 5.748, CO: 4.068, FL: 3.791, MA: 4.104, MN: 4.017, NY: 4.217, OH: 4.090, TX: 3.578, WA: 5.095 }, us: 4.153 };
+
+</script>
+<script>
+// Trip cost estimate for the Tournaments tab. VERY APPROXIMATE. Everything runs on the phone; inputs are saved in localStorage.
+(function(){
+const Lg = window.RW.Lg; // shared helper (shared/util.js)
+const Sg = window.RW.Sg;
+// Gas price snapshot: U.S. EIA "Gasoline and Diesel Fuel Update", regular gasoline retail price, week of 2026-11-02 (released 2026-11-03).
+const GAS = window.GasData; // numbers live in data/gas-prices.js
 const PADD = {}; Object.entries({ "1A": "CT ME MA NH RI VT", "1B": "DE DC MD NJ NY PA", "1C": "FL GA NC SC VA WV", "2": "IL IN IA KS KY MI MN MO NE ND SD OH OK TN WI", "3": "AL AR LA MS NM TX", "4": "CO ID MT UT WY", "5": "AK AZ CA HI NV OR WA" }).forEach(([p, s]) => s.split(" ").forEach((x) => PADD[x] = p));
 function gasFor(stc){ stc = (stc || "").toUpperCase();
   if (GAS.state[stc]) return { p: GAS.state[stc], label: stc + " state average" };
@@ -2812,8 +3960,8 @@ window.TripCost = { GAS, gasFor, calc, settings: S, settingsHTML, wireSettings, 
 <script>
 // Payout projection for the Tournaments tab. VERY APPROXIMATE PROJECTION, not a guarantee. Inputs saved in localStorage.
 (function(){
-const Lg = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
-const Sg = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const Lg = window.RW.Lg; // shared helper (shared/util.js)
+const Sg = window.RW.Sg;
 const num = (v) => { if (v === "" || v == null) return null; const n = parseFloat(String(v).replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : null; };
 const money = (n) => (n < 0 ? "−$" : "$") + Math.abs(Math.round(n)).toLocaleString("en-US");
 const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
@@ -2925,8 +4073,8 @@ window.Profit = { project, calcutta, listing, fieldOf, settings: S, settingsHTML
 <script>
 // Tournament history log. Stored only on this phone (localStorage "pt_thist").
 (function(){
-const Lg = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
-const Sg = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const Lg = window.RW.Lg; // shared helper (shared/util.js)
+const Sg = window.RW.Sg;
 const num = (v) => { if (v === "" || v == null) return null; const n = parseFloat(String(v).replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : null; };
 const money = (n) => (n < 0 ? "−$" : "$") + Math.abs(Math.round(n * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
@@ -3004,8 +4152,8 @@ window.THist = { H, net, result, seriesKey, matches, suggestAtt, cardHTML, wireC
 <script>
 // Money Tracker: optional win/loss ledger. Manual entry only; stored on this phone ("pt_money", settings "pt_money_set").
 (function(){
-const Lg = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
-const Sg = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const Lg = window.RW.Lg; // shared helper (shared/util.js)
+const Sg = window.RW.Sg;
 const num = (v) => { if (v === "" || v == null) return null; const n = parseFloat(String(v).replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : null; };
 const r2 = (n) => Math.round(n * 100) / 100;
 const money = (n) => n == null ? "—" : (n < 0 ? "−$" : "$") + Math.abs(r2(n)).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -3161,12 +4309,31 @@ window.Money = { render, fab, settingHTML, wireSetting, on: () => SET().on, net,
 
 </script>
 <script>
+// CONFIG FILE: settings you may want to change without touching feature code. Loaded BEFORE tournaments.js. Exposes window.RWConfig.
+// No passwords, keys or tokens belong here (this file is public on GitHub Pages).
+window.RWConfig = {
+  // Where the Tournaments tab starts until you set your own location.
+  defaultLocation: { label: "Scottsburg, IN (town center)", lat: 38.6856, lon: -85.7702, src: "default" },
+  // Public "published to web" CSV of the shared tournament sheet (read-only; the Tournaments tab's "Load shared events" button).
+  sharedSheetCsv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRs22Y2e5a5WU7NhcM_MHN8z8wm2_D5IWkwhhLpnbAj7q8LVKzKLXqKDMgVM758NN5Zse0PVE_h5UE3/pub?gid=0&single=true&output=csv",
+  // Place lookup (Set location). Nominatim allows about 1 request per second per user; keep nominatimGapMs at 1000 or more.
+  geocode: {
+    cacheMax: 50,
+    nominatimGapMs: 1000,
+    zipUrl: "https://api.zippopotam.us/us/",
+    nominatimUrl: "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us,ca&addressdetails=1&q=",
+  },
+};
+
+</script>
+<script>
 // Tournaments finder / tracker. Runs on the phone; no accounts, no scraping from the phone.
 (function(){
-const Lg = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
-const Sg = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-const DEFLOC = { label: "Scottsburg, IN (town center)", lat: 38.6856, lon: -85.7702, src: "default" };
-const UPL_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRs22Y2e5a5WU7NhcM_MHN8z8wm2_D5IWkwhhLpnbAj7q8LVKzKLXqKDMgVM758NN5Zse0PVE_h5UE3/pub?gid=0&single=true&output=csv";
+const Lg = window.RW.Lg; // shared helper (shared/util.js)
+const Sg = window.RW.SgStrict;
+const CFG = window.RWConfig; // settings live in data/config.js
+const DEFLOC = CFG.defaultLocation;
+const UPL_CSV = CFG.sharedSheetCsv;
 const DOWS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const ST = { AL:"al",AK:"ak",AZ:"az",AR:"ar",CA:"ca",CO:"co",CT:"ct",DE:"de",FL:"fl",GA:"ga",HI:"hi",ID:"id",IL:"il",IN:"in",IA:"ia",KS:"ks",KY:"ky",LA:"la",ME:"me",MD:"md",MA:"ma",MI:"mi",MN:"mn",MS:"ms",MO:"mo",MT:"mt",NE:"ne",NV:"nv",NH:"nh",NJ:"nj",NM:"nm",NY:"ny",NC:"nc",ND:"nd",OH:"oh",OK:"ok",OR:"or",PA:"pa",RI:"ri",SC:"sc",SD:"sd",TN:"tn",TX:"tx",UT:"ut",VT:"vt",VA:"va",WA:"wa",WV:"wv",WI:"wi",WY:"wy" };
@@ -3175,6 +4342,65 @@ const addDays = (s, n) => { const d = new Date(s + "T12:00:00"); d.setDate(d.get
 const hav = (a, b, c, d) => { const R = 3958.8, r = Math.PI / 180, p1 = a*r, p2 = c*r, dp = (c-a)*r, dl = (d-b)*r; return 2*R*Math.asin(Math.sqrt(Math.sin(dp/2)**2 + Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2)); };
 const loc = () => { const L = Lg("pt_tloc", DEFLOC); return L && L.src === "default" ? DEFLOC : L; };
 const geoOn = () => Lg("pt_tgeo", false) === true;
+const GEOCACHE_MAX = CFG.geocode.cacheMax, NOM_GAP_MS = CFG.geocode.nominatimGapMs;
+const MSG_MISS = "Couldn't find that place. Try a ZIP code or check the spelling.";
+const MSG_BUSY = "The map lookup service is busy. Try again in a minute or use a ZIP code.";
+const geoFail = {};
+let nomLast = 0, nomTail = Promise.resolve();
+const normQ = (q) => String(q || "").trim().toLowerCase().replace(/\s+/g, " ");
+const isUSZip = (q) => /^\d{5}(?:-\d{4})?$/.test(String(q || "").trim());
+function nomLastAt(){ let s = 0; try { s = +(sessionStorage.getItem("pt_nom_last") || 0); } catch (e) {} return Math.max(nomLast, isFinite(s) ? s : 0); }
+function setNomLast(t){ nomLast = t; try { sessionStorage.setItem("pt_nom_last", String(t)); } catch (e) {} }
+function geoCacheGet(nq){ const c = Lg("pt_geocache", []); if (!Array.isArray(c)) return null; const e = c.find((x) => x.q === nq); return e ? e.r : null; }
+function geoCachePut(nq, r){ const c = Lg("pt_geocache", []); const a = (Array.isArray(c) ? c : []).filter((x) => x.q !== nq); a.push({ q: nq, r }); while (a.length > GEOCACHE_MAX) a.shift(); Sg("pt_geocache", a); }
+function failGet(nq){ if (geoFail[nq]) return geoFail[nq]; try { const c = JSON.parse(sessionStorage.getItem("pt_geofail") || "{}"); return c[nq] || null; } catch (e) { return null; } }
+function failPut(nq, msg){ geoFail[nq] = msg; try { const c = JSON.parse(sessionStorage.getItem("pt_geofail") || "{}"); c[nq] = msg; sessionStorage.setItem("pt_geofail", JSON.stringify(c)); } catch (e) {} }
+function nominatimSearch(url){
+  const run = () => (async () => {
+    const wait = NOM_GAP_MS - (Date.now() - nomLastAt());
+    if (wait > 0) await new Promise((res) => setTimeout(res, wait));
+    setNomLast(Date.now());
+    return fetch(url);
+  })();
+  const p = nomTail.then(run, run);
+  nomTail = p.then(() => {}, () => {});
+  return p;
+}
+async function lookupPlace(q){
+  const raw = String(q || "").trim(), nq = normQ(raw);
+  if (!nq) return { ok: false, empty: true };
+  const hit = geoCacheGet(nq);
+  if (hit) return { ok: true, r: hit, cached: true };
+  const failed = failGet(nq);
+  if (failed) return { ok: false, msg: failed, cached: true };
+  try {
+    let r;
+    if (isUSZip(raw)) {
+      const zip = raw.slice(0, 5);
+      const res = await fetch(CFG.geocode.zipUrl + zip);
+      if (res.status === 429) return { ok: false, msg: MSG_BUSY, status: 429 };
+      if (!res.ok) { failPut(nq, MSG_MISS); return { ok: false, msg: MSG_MISS, status: res.status }; }
+      const j = await res.json();
+      const pl = j && j.places && j.places[0];
+      if (!pl) { failPut(nq, MSG_MISS); return { ok: false, msg: MSG_MISS }; }
+      r = { label: `${pl["place name"]}, ${pl["state abbreviation"]} ${zip}`, lat: +pl.latitude, lon: +pl.longitude, st: pl["state abbreviation"], city: pl["place name"] };
+    } else {
+      const res = await nominatimSearch(CFG.geocode.nominatimUrl + encodeURIComponent(raw));
+      if (res.status === 429) return { ok: false, msg: MSG_BUSY, status: 429 };
+      if (!res.ok) { failPut(nq, MSG_MISS); return { ok: false, msg: MSG_MISS, status: res.status }; }
+      const j = await res.json();
+      if (!j.length) { failPut(nq, MSG_MISS); return { ok: false, msg: MSG_MISS }; }
+      const a = j[0].address || {};
+      const stc = (a["ISO3166-2-lvl4"] || "").split("-")[1] || "";
+      r = { label: j[0].display_name.split(",").slice(0, 3).join(","), lat: +j[0].lat, lon: +j[0].lon, st: stc, city: a.city || a.town || a.village || raw.split(",")[0] };
+    }
+    geoCachePut(nq, r);
+    return { ok: true, r };
+  } catch (e) {
+    failPut(nq, MSG_MISS);
+    return { ok: false, msg: MSG_MISS };
+  }
+}
 function classify(e){
   const t = [e.name, e.format, e.caps, e.info].filter(Boolean).join(" ").replace(/doors open|sign-?ups? open|opens to/gi, "");
   const f = { split: /split/i.test(t), hcp: /handicap|hcp|chip/i.test(t), open: /\bopen\b/i.test(t) };
@@ -3213,20 +4439,23 @@ function T_ui($, esc, save, st, rerender){
       <div class="meta">${g ? "On: the app asks Safari for your location only when you tap “Locate me”." : "Off: the app never asks for your location, and no GPS coordinates are saved."}</div>
       ${g ? `<button class="btn ghost" id="tl_loc">Locate me</button>` : ""}
       <div class="callout"><b>Turn off Safari location for good (iPhone):</b> Settings → Privacy &amp; Security → Location Services → Safari Websites → Never. On iOS 18 and later you can also go to Settings → Apps → Safari → Location → Deny. To reset just this site, open it in Safari, tap the “aA” (page settings) button → Website Settings → Location → Deny.</div>
-      <div class="meta">City and ZIP lookups go to Zippopotam.us (ZIP) or OpenStreetMap Nominatim (city). Only the text you type is sent.</div>
+      <div class="meta">City and ZIP lookups go to Zippopotam.us (ZIP) or OpenStreetMap Nominatim (city). Only the text you type is sent. Geocoding data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</div>
     </div></details>`;
   }
   function wireSettings(){
     $("#tset").ontoggle = () => { st.tset = $("#tset").open; };
-    $("#tl_set").onclick = async () => {
-      const q = $("#tl_in").value.trim(); if (!q) return; $("#tl_msg").textContent = "Looking up…";
-      try {
-        let r;
-        if (/^\d{5}$/.test(q)) { const j = await (await fetch("https://api.zippopotam.us/us/" + q)).json(); const p = j.places[0]; r = { label: `${p["place name"]}, ${p["state abbreviation"]} ${q}`, lat: +p.latitude, lon: +p.longitude, st: p["state abbreviation"], city: p["place name"] }; }
-        else { const j = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us,ca&addressdetails=1&q=" + encodeURIComponent(q))).json(); if (!j.length) throw 0; const a = j[0].address || {}; const stc = (a["ISO3166-2-lvl4"] || "").split("-")[1] || ""; r = { label: j[0].display_name.split(",").slice(0, 3).join(","), lat: +j[0].lat, lon: +j[0].lon, st: stc, city: a.city || a.town || a.village || q.split(",")[0] }; }
-        Sg("pt_tloc", Object.assign(r, { src: "manual", q })); st.tset = true; renderTour();
-      } catch (e) { $("#tl_msg").textContent = "Couldn't find that place. Try “City, ST” or a 5-digit ZIP."; }
+    const runLocLookup = () => {
+      const btn = $("#tl_set"), msg = $("#tl_msg");
+      const q = $("#tl_in").value.trim(); if (!q) return;
+      if (btn.disabled) return;
+      btn.disabled = true; msg.textContent = "Looking up…";
+      lookupPlace(q).then((out) => {
+        if (out.ok) { Sg("pt_tloc", Object.assign({}, out.r, { src: "manual", q })); st.tset = true; renderTour(); }
+        else if (!out.empty) { msg.textContent = out.msg || MSG_MISS; }
+      }).finally(() => { if (btn.isConnected) btn.disabled = false; });
     };
+    $("#tl_set").onclick = () => { runLocLookup(); };
+    $("#tl_in").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); runLocLookup(); } };
     $("#tl_geo").onchange = () => {
       const on = $("#tl_geo").checked; Sg("pt_tgeo", on);
       if (!on) { const L = loc(); if (L.src === "gps") Sg("pt_tloc", Lg("pt_tloc_manual", DEFLOC)); localStorage.removeItem("pt_tgps"); }
@@ -3356,7 +4585,7 @@ function T_ui($, esc, save, st, rerender){
     $("#ta_save").onclick = async () => {
       const g = (k) => ($("#ta_" + k).value || "").trim(); if (!g("name") || !g("start")) { $("#ta_msg").textContent = "Name and start date are required."; return; }
       const e = { id: "m-" + Date.now() }; fl.forEach(([k]) => { e[k] = g(k) || null; }); e.srcName = "Your note"; e.weekly = $("#ta_wk").checked ? DOWS[new Date(e.start + "T12:00:00").getDay()] : null;
-      if (e.address) { $("#ta_msg").textContent = "Finding the address for distance…"; try { const j = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(e.address))).json(); if (j.length) { e.lat = +j[0].lat; e.lon = +j[0].lon; } } catch (x) {} }
+      if (e.address) { $("#ta_msg").textContent = "Finding the address for distance…"; const out = await lookupPlace(e.address); if (out.ok) { e.lat = out.r.lat; e.lon = out.r.lon; } }
       const m = Lg("pt_tmanual", []); m.push(e); Sg("pt_tmanual", m); st.ttab = "list"; renderTour();
     };
   }
@@ -3376,6 +4605,7 @@ window.Tour = { ui: T_ui, classify, occurrences, icsFor, parseCSV, uplToEvents, 
 
 </script>
 <script>
+// CONTENT FILE: rule books and the rule-by-rule comparison cells. The Rules Compare screen code is rulescmp.js.
 // Rules Compare data. Every cell = [v, text, book, section]. v is a short key: cells with the same v count as "the same rule".
 // v "na" = the rulebook doesn't address the topic; v "np" = rulebook not public.
 // To add a rule set: add its rulebook to RS_BOOKS, then an entry to RS_SETS (use `extends` + `over` to copy another set and change only some topics).
@@ -3718,10 +4948,12 @@ window.renderRules = function($, esc){
 
 </script>
 <script>
+// CONTENT FILE: drill layout catalog (which drill diagram/link/video goes with which plan step).
 // Drill layouts for the practice plan, adaptive blocks and warm-up. Keyed by the video id or page path used in the plan.
 // Images: only sources that allow reuse with credit (Dr. Dave Alciatore: "welcome to link to or use any of the material posted on my website ... as long as the source is clearly cited and linked", drdavepoolinfo.com/resources/).
 // Billiard University PDFs have no stated reuse license, so they are linked, not shown. Generated diagrams carry the AI disclaimer.
-(function(){
+// Edit E to add or change a layout. layouts.js draws them. Loaded BEFORE layouts.js.
+window.LayoutData = (function(){
 const DD = "https://drdavepoolinfo.com", BUD = (f) => "https://billiarduniversity.org/documents/" + f + ".pdf";
 const AI_NOTE = "This pattern was generated by AI due to lack of a reliable image. If this pattern does not match the video, disregard it and follow what the video instructs.";
 const R = 1.125, L = 100, W = 50;
@@ -3772,6 +5004,15 @@ const E = [
    how: "10 innings. Open break each inning, ball in hand in the kitchen, balls pocketed on the break are spotted, up to 20 points per inning (Dr. Dave's rules)." },
  { id: "vid", name: "", keys: ["GGm08omfgwA", "89Uwd6j2g0c", "V0dAZInUiTE", "XsJndhiMy3M", "6mZfpxNtMJ4", "9dAO28LIO3Q", "81rtFDFdBIk", "7fFFD8QovCU", "gti0C2gS6mI", "8vJlX5wHZzw", "tVpfIgPC6F8", "ffUmof-KLl4", "Dbnvlysqcns", "pLfJh_6YDVw"], kind: "video" }
 ];
+return { E, AI_NOTE, DD, BUD, R, L, W, rk };
+})();
+
+</script>
+<script>
+// Drill layouts renderer for the practice plan, adaptive blocks and warm-up (drawing, zoom, send-to-Shot-Lab). See data/layouts.js for the content.
+// CONTENT (layout list E, AI_NOTE, image/link helpers, rack geometry) lives in data/layouts.js (window.LayoutData); this file only draws it.
+(function(){
+const { E, AI_NOTE, DD, BUD, R, L, W, rk } = window.LayoutData;
 const BY = {}; E.forEach((e) => e.keys.forEach((k) => BY[k] = e));
 const COL = { 1: "#f5c518", 2: "#1e5bd8", 3: "#d32f2f", 4: "#6a1b9a", 5: "#ef6c00", 6: "#1b8f3a", 7: "#7b1f1f", 8: "#111" };
 const col = (n) => COL[n > 8 ? n - 8 : n] || "#9e9e9e";
@@ -3787,7 +5028,7 @@ function svg(e){ const rail = 4.5; let s = `<svg viewBox="${-rail} ${-rail} ${L 
   return s + `</svg>`; }
 function labOf(e){ if (!e.lab) return null; if (e.lab !== true) return e.lab;
   return { size: "9", cb: e.cb.slice(), balls: e.balls.map((b) => ({ n: b.n, x: b.x, y: b.y })), ob: e.balls[0].n, pocket: "auto", target: null, name: e.name + " (AI-drawn layout)", notes: AI_NOTE }; }
-const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const esc = window.RW.esc; // shared helper (shared/util.js)
 function block(e){
   if (e.kind === "video") return `<div class="lay"><div class="meta">📐 Layout: see video.</div></div>`;
   let h = `<div class="lay"><div class="t">📐 ${esc(e.name)}</div>${e.how ? `<div class="how">▶ ${esc(e.how)}</div>` : ""}`;
@@ -3812,6 +5053,7 @@ document.addEventListener("click", (ev) => {
 });
 window.Layouts = { E, BY, forList, block, svg, AI_NOTE, counts: () => { const c = { img: 0, link: 0, svg: 0, none: 0, video: 0 }; E.forEach((e) => c[e.kind] += e.kind === "video" ? e.keys.length : 1); return c; } };
 })();
+
 
 </script>
 <script>
@@ -3941,7 +5183,28 @@ function diagram(lay, o){ o = o || {}; const T = dims(lay.size), L = T.L, W = T.
     if (b.n > 0) s += `<text y=".38" text-anchor="middle" font-size="1.05" font-weight="700" fill="${dk && !stp ? "#fff" : "#000"}" style="pointer-events:none">${b.n}</text>`;
     if (o.edit) s += `<circle r="${R + 1.6}" fill="#000" fill-opacity="0"/>`;
     s += `</g>`; });
+  if (o.shot !== false) s += shotOverlay(lay);
   return s + `</svg>`; }
+function shotOverlay(lay){
+  const S = window.ShotLab; if (!S || !S.analyze) return "";
+  const L = toShotLab(lay), T = dims(lay.size);
+  if (!L.cb || !L.balls.length) return "";
+  const res = S.analyze(L, T, { want: false }); if (!res || !res.pk) return "";
+  const pk = res.pk, good = res.ok, aimCol = good ? "#ffd54f" : "#ff6b6b", obCol = good ? "#81d4fa" : "#ff6b6b";
+  let s = "";
+  if (pk.type === "kick" && pk.hit && L.cb) s += `<line x1="${L.cb[0]}" y1="${L.cb[1]}" x2="${pk.hit[0]}" y2="${pk.hit[1]}" stroke="${aimCol}" stroke-width=".35"/><line x1="${pk.hit[0]}" y1="${pk.hit[1]}" x2="${pk.Gb[0]}" y2="${pk.Gb[1]}" stroke="${aimCol}" stroke-width=".35"/>`;
+  else if (L.cb && pk.Gb) s += `<line x1="${L.cb[0]}" y1="${L.cb[1]}" x2="${pk.Gb[0]}" y2="${pk.Gb[1]}" stroke="${aimCol}" stroke-width=".35"/>`;
+  if (pk.type === "bank" && pk.hit) s += `<line x1="${pk.Gb[0] + pk.u[0] * 2 * R}" y1="${pk.Gb[1] + pk.u[1] * 2 * R}" x2="${pk.hit[0]}" y2="${pk.hit[1]}" stroke="${obCol}" stroke-width=".35"/><line x1="${pk.hit[0]}" y1="${pk.hit[1]}" x2="${pk.P[0]}" y2="${pk.P[1]}" stroke="${obCol}" stroke-width=".35" stroke-dasharray="1 .6"/>`;
+  else if (pk.P && pk.u) s += `<line x1="${pk.Gb[0] + pk.u[0] * 2 * R}" y1="${pk.Gb[1] + pk.u[1] * 2 * R}" x2="${pk.P[0]}" y2="${pk.P[1]}" stroke="${obCol}" stroke-width=".35" stroke-dasharray="1 .6"/>`;
+  if (S.showGhost() && pk.Gb) s += `<circle cx="${pk.Gb[0]}" cy="${pk.Gb[1]}" r="${R}" fill="none" stroke="${good ? "#fff" : "#ff6b6b"}" stroke-width=".2" stroke-dasharray=".6 .4"/>`;
+  else if (res.pred && res.pred.r){
+    const pr = res.pred.r, col = "#80deea";
+    s += `<polyline points="${pr.pts.map((q) => q[0].toFixed(2) + "," + q[1].toFixed(2)).join(" ")}" fill="none" stroke="${col}" stroke-width=".35" stroke-dasharray="1.1 .6"/>`;
+    s += `<circle cx="${pr.end[0]}" cy="${pr.end[1]}" r="${R}" fill="#80deea22" stroke="${col}" stroke-width=".28" stroke-dasharray=".7 .45"/>`;
+    s += `<text x="${pr.end[0]}" y="${pr.end[1] - R - 0.7}" font-size="1.35" text-anchor="middle" fill="${col}" font-family="system-ui" font-weight="700">Predicted</text>`;
+  }
+  return s;
+}
 function svgPt(svg, e){ const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(svg.getScreenCTM().inverse()); return [q.x, q.y]; }
 
 // ---------- projector ----------
@@ -3973,11 +5236,19 @@ function pjBar(){ const b = document.getElementById("tcpbar"), sh = document.get
   const S = window.ShotLab, ghostOn = S ? S.showGhost() : true, typ = (PJ.lay && PJ.lay.shotType) || "cut";
   let h = `<div class="tcprow">${ch("x", "Exit", false)}${PJ.lay ? ch("both", "Both", PJ.show === "both") + ch("balls", "Balls", PJ.show === "balls") + ch("lines", "Lines", PJ.show === "lines") : ""}${ch("grid", "Test grid", PJ.grid)}${ch("cal", "Calibrate", PJ.cal)}${ch("hide", "Hide controls", false)}</div>`;
   if (PJ.lay) h += `<div class="tcprow">${ch("ghost", ghostOn ? "Hide aim marker" : "Show aim marker", ghostOn)}${[["cut","Cut"],["bank","Bank"],["kick","Kick"]].map(([k, l]) => ch("type-" + k, l, typ === k)).join("")}</div>`;
+  if (PJ.lay && !ghostOn && S && S.strokeOf){
+    const st = S.strokeOf();
+    h += `<div class="tcprow">${ch("tip-follow","Follow",st.tip==="follow")}${ch("tip-stun","Stun",st.tip==="stun")}${ch("tip-draw","Draw",st.tip==="draw")}${ch("side--1","Left",st.side===-1)}${ch("side-0","None",!st.side)}${ch("side-1","Right",st.side===1)}</div>`;
+    h += `<div class="tcprow">${ch("spd-30","Soft",Math.abs(st.v0-30)<=8)}${ch("spd-55","Medium",Math.abs(st.v0-55)<=8)}${ch("spd-85","Firm",Math.abs(st.v0-85)<=8)}</div>`;
+  }
   if (PJ.cal) h += `<div class="tcprow">${[1, 2, 3, 4].map((n) => ch("c" + (n - 1), "Corner " + n, PJ.sel === n - 1)).join("")}${ch("c4", "All", PJ.sel === 4)}${ch("l", "◀", false)}${ch("u", "▲", false)}${ch("d", "▼", false)}${ch("r", "▶", false)}${ch("fine", PJ.fine ? "Step 0.5 px" : "Step 5 px", false)}${ch("reset", "Reset", false)}</div><div class="tcpnote">Drag each numbered handle onto its table corner (where the cushion noses meet). Corner 1 is the same corner you tapped as 1 in the camera setup. Use the arrows for fine steps, then check with the test grid.</div>`;
   b.innerHTML = h;
   b.querySelectorAll("[data-pj]").forEach((x) => x.onclick = (e) => { e.stopPropagation(); const k = x.dataset.pj, st = PJ.fine ? 0.5 : 5;
     if (k === "x") return closeProjector(); if (k === "both" || k === "balls" || k === "lines") PJ.show = k; else if (k === "grid") PJ.grid = !PJ.grid; else if (k === "cal") PJ.cal = !PJ.cal; else if (k === "hide") PJ.bar = false;
     else if (k === "ghost"){ if (window.ShotLab) window.ShotLab.setShowGhost(!window.ShotLab.showGhost()); }
+    else if (k.slice(0, 4) === "tip-" && window.ShotLab) window.ShotLab.setStroke({ tip: k.slice(4) });
+    else if (k.slice(0, 5) === "side-" && window.ShotLab) window.ShotLab.setStroke({ side: +k.slice(5) });
+    else if (k.slice(0, 4) === "spd-" && window.ShotLab) window.ShotLab.setStroke({ v0: +k.slice(4) });
     else if (k.slice(0, 5) === "type-" && PJ.lay){ PJ.lay.shotType = k.slice(5); try { localStorage.setItem("pt_lab_shotType", JSON.stringify(PJ.lay.shotType)); } catch (er) {} }
     else if (k[0] === "c" && k.length === 2) PJ.sel = +k[1]; else if (k === "l") return nudge(-st, 0); else if (k === "r") return nudge(st, 0); else if (k === "u") return nudge(0, -st); else if (k === "d") return nudge(0, st);
     else if (k === "fine") PJ.fine = !PJ.fine; else if (k === "reset"){ if (!confirm("Reset the projector corners?")) return; localStorage.removeItem("pt_tc_projcal"); }
@@ -4001,7 +5272,7 @@ function pjDraw(){ const cv = document.getElementById("tcpc"); if (!cv) return; 
 function pjShotLines(x, m, poly, scale, lay, T){
   const S = window.ShotLab; if (!S) return;
   const L = toShotLab(lay); if (!L.cb || !L.balls.length) return;
-  const res = S.analyze(L, T); if (!res || !res.pk) return;
+  const res = S.analyze(L, T, { want: false }); if (!res || !res.pk) return;
   const pk = res.pk, good = res.ok, aimCol = good ? "#ffd54f" : "#ff6b6b", obCol = good ? "#81d4fa" : "#ff6b6b";
   x.lineJoin = "round"; x.lineCap = "round"; x.lineWidth = 3;
   const line = (a, b, col, dash) => { x.strokeStyle = col; x.setLineDash(dash || []); poly([a, b]); x.setLineDash([]); };
@@ -4090,11 +5361,18 @@ function shotTypeRow(lay){
   lay.rail = lay.rail || "auto";
   let h = `<div class="row"><select id="tctype" aria-label="Shot type">${[["cut","Shot: Cut"],["bank","Shot: Bank"],["kick","Shot: Kick"]].map(([v, l]) => `<option value="${v}" ${lay.shotType === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
   if (lay.shotType !== "cut") h += `<select id="tcrail" aria-label="Bank rail"><option value="auto" ${lay.rail === "auto" ? "selected" : ""}>Rail: Auto</option>${["T","B","L","R"].map((r) => `<option value="${r}" ${lay.rail === r ? "selected" : ""}>Rail: ${TC_RAILNAME[r]}</option>`).join("")}</select>`;
-  return h + `</div>`;
+  h += `</div>`;
+  const S = window.ShotLab;
+  const ghost = S && S.showGhost ? S.showGhost() : true;
+  h += `<label class="tog big"><input type="checkbox" id="tcghost" ${ghost ? "checked" : ""}> Show cue-ball aim marker</label>`;
+  if (!ghost && S && S.strokeHTML) h += S.strokeHTML();
+  return h;
 }
 function wireShotType(lay, redraw){
   const t = $("#tctype"); if (t) t.onchange = (e) => { lay.shotType = e.target.value; redraw(); };
   const r = $("#tcrail"); if (r) r.onchange = (e) => { lay.rail = e.target.value; redraw(); };
+  const g = $("#tcghost"); if (g) g.onchange = (e) => { if (window.ShotLab) window.ShotLab.setShowGhost(e.target.checked); redraw(); };
+  if (window.ShotLab && window.ShotLab.wireStroke) window.ShotLab.wireStroke(redraw);
 }
 function rLayout(){ const s = curSetup(); let h = `<div class="callout"><b>Step 2: capture the layout.</b> With the balls set and nobody over the table, grab a frame. Balls are found automatically; drag any that are off, tap one to change its number or delete it.</div>`;
   h += srcRow() + `<div class="row"><button class="btn" id="tcdet">${C.lay ? "Re-detect from camera" : "Grab frame and find balls"}</button>${C.lay ? `<label class="tog" style="flex:0 0 auto"><input type="checkbox" id="tcund" ${C.showUnder !== false ? "checked" : ""}> Photo under</label>` : ""}</div>`;
@@ -4185,7 +5463,7 @@ function rHelp(){ body(`<details open><summary>How to set up Table Capture</summ
 document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#tabs [data-v]")){ stop(); if (PJ.on) closeProjector(); } }, true);
 root.TableCapture = {
   render(_$, _esc, st, save){ $ = _$; esc = _esc; ctx = { st, save }; render(); },
-  stop, project: openProjector, projectShotLab: (Lay) => openProjector(fromShotLab(Lay)), close: closeProjector, toShotLab, fromShotLab
+  stop, project: openProjector, projectShotLab: (Lay) => openProjector(fromShotLab(Lay)), close: closeProjector, toShotLab, fromShotLab, openLayout: (lay) => { C.lay = lay; C.sub = "layout"; C.sel = -1; C.under = ""; }
 };
 })(typeof window !== "undefined" ? window : globalThis);
 
@@ -4311,8 +5589,9 @@ root.TableCapture = {
 
 </script>
 <script>
-// Credits page: disclaimer plus every creator whose video is used in the app.
-(function () {
+// CONTENT FILE: Credits page data: creators whose videos are used (CANON), video-id -> creator map, extra links, and the contact email.
+// Add a creator here to credit them. The page code is credits.js. Do NOT change the disclaimer / legal wording (that stays in credits.js). Loaded BEFORE credits.js.
+window.CreditsData = (function () {
 const CONTACT_EMAIL = "scottanium@gmail.com";
 
 // Name variants (video credits, title parentheticals, directory listings) → one display name.
@@ -4452,9 +5731,60 @@ const EXTRA_LINKS = {
     { label: "YouTube", url: "https://www.youtube.com/@KAMUIBRAND" },
     { label: "Instagram", url: "https://www.instagram.com/kamui_brand/" },
     { label: "TikTok", url: "https://www.tiktok.com/@kamuibrand" }
-  ]
+  ],
+  "Allen Ellison": [{ label: "YouTube", url: "https://www.youtube.com/@allenellison6633" }],
+  "Amateur Pool w/Josh": [{ label: "YouTube", url: "https://www.youtube.com/@Amateur_Pool" }],
+  "Bert Kinister": [{ label: "YouTube", url: "https://www.youtube.com/@bertkinister6676" }],
+  "Big USA Billard Pool (SVB)": [{ label: "YouTube", url: "https://www.youtube.com/@BigUSABillardPool" }],
+  "Bilardo Matematigi": [{ label: "YouTube", url: "https://www.youtube.com/@BilardoMatemati%C4%9Fi" }],
+  "Billiard University": [{ label: "YouTube", url: "https://www.youtube.com/@BilliardUniversityBU" }],
+  "Cellar Cue Sports": [{ label: "YouTube", url: "https://www.youtube.com/@cellarcuesports" }],
+  "Chris Melling": [{ label: "YouTube", url: "https://www.youtube.com/@cmellingpool" }],
+  "Coach Johan (Predator)": [{ label: "Predator instruction (YouTube)", url: "https://www.youtube.com/@predatorcues" }],
+  "Cue Master Pool School": [{ label: "YouTube", url: "https://www.youtube.com/@cuemasterpoolschool864" }],
+  "David Donovan Billiard Academy": [{ label: "YouTube", url: "https://www.youtube.com/@DonovanBilliards" }],
+  "Dick Jaspers": [
+    { label: "Website", url: "https://dickjaspers.nl/" },
+    { label: "Facebook", url: "https://www.facebook.com/dick.jaspers" }
+  ],
+  "Ekkes Schneider-Lombard": [{ label: "YouTube", url: "https://www.youtube.com/@ekkibaer" }],
+  "Gareth Potts": [{ label: "YouTube", url: "https://www.youtube.com/@gareth_potts_official" }],
+  "InsidePOOL": [{ label: "YouTube", url: "https://www.youtube.com/@InsidePOOLmag" }],
+  "Jimmy Reid": [{ label: "YouTube", url: "https://www.youtube.com/@jimmyreid2289" }],
+  "Joe Tucker": [{ label: "YouTube", url: "https://www.youtube.com/@jt10ball" }],
+  "Joe8BallOfficial": [{ label: "YouTube", url: "https://www.youtube.com/@Joe8BallOfficial" }],
+  "Margaret Fefilova Styer": [{ label: "YouTube", url: "https://www.youtube.com/@margaretfefilova" }],
+  "Mike Page (FargoRate)": [
+    { label: "FargoRate (YouTube)", url: "https://www.youtube.com/@fargorate6207" },
+    { label: "FargoBilliards (YouTube)", url: "https://www.youtube.com/@FargoBilliards" }
+  ],
+  "Missed Again! (JC)": [{ label: "YouTube", url: "https://www.youtube.com/@MissedAgainPool" }],
+  "Philly Fingers": [{ label: "YouTube", url: "https://www.youtube.com/@PhillyFingers" }],
+  "Pool Buddy Ankit": [{ label: "YouTube", url: "https://www.youtube.com/@poolbuddyankit" }],
+  "Pool Problems": [{ label: "YouTube", url: "https://www.youtube.com/@PoolProblems" }],
+  "PoolShot.org": [{ label: "YouTube", url: "https://www.youtube.com/@PoolShotSoftware" }],
+  "Predator Cues": [{ label: "YouTube", url: "https://www.youtube.com/@predatorcues" }],
+  "Ron, the Pool Student": [{ label: "YouTube", url: "https://www.youtube.com/@ronthepoolstudent" }],
+  "Schulte Coach": [{ label: "YouTube", url: "https://www.youtube.com/@schultecoach155" }],
+  "Scott Frost (via Karl Boyes)": [{ label: "Karl Boyes (YouTube)", url: "https://www.youtube.com/@KarlBoyesPoolLife" }],
+  "Sensei Nate": [{ label: "YouTube", url: "https://www.youtube.com/@SenseiNatePlaysPool" }],
+  "Slivovich": [{ label: "YouTube", url: "https://www.youtube.com/@Slivovich" }],
+  "Small Town Billiards": [{ label: "YouTube", url: "https://www.youtube.com/@smalltownbilliards3017" }],
+  "Snooker Gym": [{ label: "YouTube", url: "https://www.youtube.com/@TheSnookerGym" }],
+  "Taking Hobbies Too Seriously": [{ label: "YouTube", url: "https://www.youtube.com/@hobbies2seriously" }],
+  "World of Pool and Billiards": [{ label: "YouTube", url: "https://www.youtube.com/@wpbapp" }],
+  "pocketed! (Norbert Gruber-Filippits)": [{ label: "YouTube", url: "https://www.youtube.com/@pocketedyoutube" }]
 };
 
+return { CONTACT_EMAIL, CANON, ID_CREATOR, APA_YT, EXTRA_LINKS };
+})();
+
+</script>
+<script>
+// Credits page: disclaimer plus every creator whose video is used in the app.
+(function () {
+// Creator data lives in data/credits.js (window.CreditsData).
+const { CONTACT_EMAIL, CANON, ID_CREATOR, APA_YT, EXTRA_LINKS } = window.CreditsData;
 function toCanon(raw) {
   const s = String(raw || "").trim();
   if (!s) return "";
@@ -4826,7 +6156,12 @@ window.Credits = { render: render, collect: collect, lineHTML: lineHTML, embedUr
       if (b.dataset.tq === "back") { if (i > 0) { i -= 1; show(); } }
       else if (b.dataset.tq === "skip") close(true);
       else if (b.dataset.tq === "next") {
-        if (i >= STEPS.length - 1) { prevView = null; close(true); }
+        if (i >= STEPS.length - 1) {
+          // Stay on More after a replay; first-run (day prompt still pending) should land on Today so the prompt can appear.
+          const pending = window.PT_DayPrompt && !PT_DayPrompt.askedToday();
+          prevView = pending ? "today" : null;
+          close(true);
+        }
         else { i += 1; show(); }
       }
     });
@@ -4962,7 +6297,7 @@ window.Credits = { render: render, collect: collect, lineHTML: lineHTML, embedUr
 (function () {
   const KEY = "pt_dayprompt";
   const $ = (s, r) => (r || document).querySelector(s);
-  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+  const esc = window.RW.esc; // shared helper (shared/util.js)
   const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const ld = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null") || {}; } catch (e) { return {}; } };
   const sv = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} };
@@ -5122,7 +6457,7 @@ const S = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const inTab = (g, t) => g === "all" || g.split(",").includes(t);
 const LIBTABS = GAMES.filter((g) => g.value !== "reg" && g.value !== "ins");
 const st = Object.assign({ view: "today", game: "fund", q: "", lvl: "all", cat: "all", typ: "all", plat: "all", all: false, day: null }, L("pt_state", {}));
-{ const hv = location.hash.slice(1); if (["today","lib","plan","log","ins","geo","lab","tests","tour","more","warm","rate","prof","rules","license","install","money","credits"].includes(hv)) st.view = hv; }
+{ const hv = location.hash.slice(1); if (["today","lib","plan","log","ins","geo","lab","tests","tour","more","warm","rate","prof","backup","rules","license","install","money","credits"].includes(hv)) st.view = hv; }
 const save = () => S("pt_state", { view: st.view, game: st.game, lvl: st.lvl, cat: st.cat, typ: st.typ, plat: st.plat });
 const link = (s, label) => `<a class="btn" href="${esc(url(s))}" target="_blank" rel="noopener">${esc(label || "Open source")}</a>`;
 const isYT = (s) => !s.startsWith("http") && !s.startsWith("/");
@@ -5380,7 +6715,7 @@ function renderGeo(){
 function renderMore(){
   $("#title").textContent = "More";
   $("#headx").innerHTML = "";
-  const it = [["start","🧭","Get Started tour","A 1-minute walk through the basics"],["warm","⏱️","Pre-Match Warm-Up","10/20/30-minute routine with a timer"],["geo","📐","Geometry","19 concepts with diagrams, cut-angle table"],["rules","⚖️","Rules Compare","Rule differences and terms when you switch leagues"],["rate","🏅","Ratings & Rules","Fargo, UPL, CSI/BCA, NAPA, TAP, VNEA, IBA, ACS, WPA"],["prof","⚙️","Profile & Settings","Level, handedness, eyes, time, games, weaknesses"],["log","📈","Practice Log","Scores and consistency"],["ins","👥","Instructors & Channels","Who to learn from"],["credits","🎬","Credits","Creators whose videos are used in this app"],["install","📲","Install app","Add it to your Home Screen"],["license","📄","License","MIT License, full text"]];
+  const it = [["start","🧭","Get Started tour","A 1-minute walk through the basics"],["warm","⏱️","Pre-Match Warm-Up","10/20/30-minute routine with a timer"],["geo","📐","Geometry","19 concepts with diagrams, cut-angle table"],["rules","⚖️","Rules Compare","Rule differences and terms when you switch leagues"],["rate","🏅","Ratings & Rules","Fargo, UPL, CSI/BCA, NAPA, TAP, VNEA, IBA, ACS, WPA"],["prof","⚙️","Profile & Settings","Level, handedness, eyes, time, games, weaknesses"],["backup","💾","Backup & Restore","Export or import all data on this device"],["log","📈","Practice Log","Scores and consistency"],["ins","👥","Instructors & Channels","Who to learn from"],["credits","🎬","Credits","Creators whose videos are used in this app"],["install","📲","Install app","Add it to your Home Screen"],["license","📄","License","MIT License, full text"]];
   $("#main").innerHTML = `<div class="card menu">${it.map(([v, i, t, d]) => `<a href="#${v}" data-go="${v}"><span class="i">${i}</span><span>${t}<small>${d}</small></span></a>`).join("")}</div>` + `<div class="meta" style="text-align:center;margin-top:10px">The Road Warrior: Pool Tracker and Trainer</div>`;
   if (window.PT_Theme && PT_Theme.sectionHTML) { $("#main").insertAdjacentHTML("afterbegin", PT_Theme.sectionHTML()); PT_Theme.wire(); }
   if (window.Money) { $("#main").insertAdjacentHTML("beforeend", window.Money.settingHTML(esc)); window.Money.wireSetting(); }
@@ -5392,12 +6727,12 @@ function renderLicense(){
   $("#main").innerHTML = `<div class="card"><div class="t" style="margin-bottom:8px">The Road Warrior: Pool Tracker and Trainer</div><pre style="white-space:pre-wrap;word-wrap:break-word;font:13px/1.45 ui-monospace,Menlo,monospace;margin:0">${esc(window.PT_LICENSE || "")}</pre></div>`;
 }
 function renderCredits(){ if (window.Credits) window.Credits.render($, esc); }
-const MOREV = ["money","install","warm","geo","rules","license","credits","rate","prof","log","ins","more"];
+const MOREV = ["money","install","warm","geo","rules","license","credits","rate","prof","backup","log","ins","more"];
 function render(){
   if (window.Adaptive && aui().stopT && st.view !== "warm") aui().stopT();
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === st.view || (b.dataset.v === "more" && MOREV.includes(st.view))));
   ({ today: renderToday, lib: renderLib, plan: renderPlan, log: renderLog, ins: renderIns, geo: renderGeo, lab: () => window.renderLab($, esc, save, st),
-     tests: () => aui().renderTests(), tour: () => tui().renderTour(), more: renderMore, warm: () => aui().renderWarm(), rate: () => aui().renderRatings(), rules: () => window.renderRules($, esc), license: renderLicense, credits: renderCredits, money: () => window.Money.render($, esc, st, save) , install: () => { renderMore(); if (window.PT_Install) setTimeout(() => window.PT_Install.open(), 0); }, prof: () => aui().renderProfile() }[st.view] || renderToday)();
+     tests: () => aui().renderTests(), tour: () => tui().renderTour(), more: renderMore, warm: () => aui().renderWarm(), rate: () => aui().renderRatings(), rules: () => window.renderRules($, esc), license: renderLicense, credits: renderCredits, money: () => window.Money.render($, esc, st, save) , install: () => { renderMore(); if (window.PT_Install) setTimeout(() => window.PT_Install.open(), 0); }, prof: () => aui().renderProfile(), backup: () => window.Backup && Backup.render($, esc) }[st.view] || renderToday)();
   if (st.view !== "lab" && st.view !== "credits" && window.Credits) {
     $("#main").insertAdjacentHTML("beforeend", window.Credits.lineHTML());
     const cl = $("#main .credline a");
